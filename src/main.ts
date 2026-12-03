@@ -27,7 +27,10 @@ function getDataviewApi(app: Plugin['app']): DataviewApi | undefined {
 export default class TasksCalendarPlugin extends Plugin {
   private readonly logger = createLogger('Plugin');
   configManager!: ConfigManager;
-  dataviewApi?: DataviewApi;
+
+  get dataviewApi(): DataviewApi | undefined {
+    return getDataviewApi(this.app);
+  }
 
   async onload() {
     this.logger.log('Loading plugin');
@@ -40,11 +43,6 @@ export default class TasksCalendarPlugin extends Plugin {
     this.configManager.subscribe('logLevel', (_key, value) =>
       setLogLevel(value)
     );
-
-    this.dataviewApi = getDataviewApi(this.app);
-    if (!this.dataviewApi) {
-      this.logger.warn('Dataview API not available');
-    }
 
     this.registerView(VIEW_TYPE, leaf => new TasksCalendarItemView(leaf, this));
 

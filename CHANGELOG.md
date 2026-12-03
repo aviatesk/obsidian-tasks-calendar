@@ -89,6 +89,9 @@ and this project adheres to
   replacement by another plugin. Calendars now listen to Dataview's
   `dataview:metadata-change` event instead, and no longer refetch when bookmarks
   change.
+- The calendar now works when Dataview is loaded after Tasks Calendar or enabled
+  later. It used to report that Dataview is not available, and stay without
+  tasks and without refreshing, until Obsidian was restarted.
 
 ## [0.1.10]
 
