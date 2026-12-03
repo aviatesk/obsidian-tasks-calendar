@@ -82,6 +82,13 @@ and this project adheres to
   its file, the task tooltip now shows the new file name and path. Further
   changes made from the same tooltip are applied to the renamed file instead of
   failing with a "File not found" error.
+- With more than one calendar open, every calendar now refreshes after changes
+  in the vault. Only the calendar opened last used to.
+- Tasks Calendar no longer replaces Dataview's internal `index.onChange`
+  handler. Putting the original back on unload used to undo any later
+  replacement by another plugin. Calendars now listen to Dataview's
+  `dataview:metadata-change` event instead, and no longer refetch when bookmarks
+  change.
 
 ## [0.1.10]
 
