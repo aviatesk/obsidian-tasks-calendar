@@ -28,8 +28,6 @@ export default class TasksCalendarPlugin extends Plugin {
   private readonly logger = createLogger('Plugin');
   configManager!: ConfigManager;
   dataviewApi?: DataviewApi;
-  private originalOnChange?: () => void;
-  _onChangeCallback = () => {};
 
   async onload() {
     this.logger.log('Loading plugin');
@@ -44,15 +42,7 @@ export default class TasksCalendarPlugin extends Plugin {
     );
 
     this.dataviewApi = getDataviewApi(this.app);
-    const dataviewApi = this.dataviewApi;
-    if (dataviewApi) {
-      this.originalOnChange = dataviewApi.index.onChange;
-      const originalOnChange = this.originalOnChange;
-      dataviewApi.index.onChange = () => {
-        originalOnChange();
-        this._onChangeCallback();
-      };
-    } else {
+    if (!this.dataviewApi) {
       this.logger.warn('Dataview API not available');
     }
 
@@ -97,10 +87,6 @@ export default class TasksCalendarPlugin extends Plugin {
 
   onunload() {
     this.logger.log('Unloading plugin');
-    if (this.dataviewApi && this.originalOnChange) {
-      this.dataviewApi.index.onChange = this.originalOnChange;
-    }
-    this._onChangeCallback = () => {};
   }
 
   private async activateView() {

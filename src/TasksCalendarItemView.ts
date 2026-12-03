@@ -286,9 +286,9 @@ export class TasksCalendarItemView extends ItemView {
 
     this.calendar = calendar;
 
-    this.plugin._onChangeCallback = debounce(
+    const refetchLater = debounce(
       () => {
-        calendar.refetchEvents();
+        this.calendar?.refetchEvents();
       },
       3000,
       true
@@ -298,6 +298,7 @@ export class TasksCalendarItemView extends ItemView {
         'dataview:metadata-change',
         (_type, file) => {
           if (file instanceof TFile) this.refetchIfRecentlyWritten(file.path);
+          refetchLater();
         }
       )
     );
