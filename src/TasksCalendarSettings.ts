@@ -20,10 +20,37 @@ interface EventPropsMap {
   [key: string]: EventProps;
 }
 
-export interface ExternalSource {
-  path: string;
+export interface ExternalSourceStyle {
   color: string;
   opacity: number;
+}
+
+export interface FileExternalSource extends ExternalSourceStyle {
+  path: string;
+}
+
+/**
+ * An ICS feed whose URL is kept in `app.secretStorage` under the ID `secret`,
+ * so that the URL itself never lands in data.json.
+ */
+export interface UrlExternalSource extends ExternalSourceStyle {
+  secret: string;
+}
+
+export type ExternalSource = FileExternalSource | UrlExternalSource;
+
+export function isUrlSource(
+  source: ExternalSource
+): source is UrlExternalSource {
+  return 'secret' in source;
+}
+
+/**
+ * The file path or the secret ID. Secret IDs cannot contain dots, so they
+ * never collide with the path of an `.ics` file.
+ */
+export function externalSourceName(source: ExternalSource): string {
+  return isUrlSource(source) ? source.secret : source.path;
 }
 
 /**
@@ -43,7 +70,7 @@ export interface UserCalendarSettings {
   includedTags?: string[]; // included tags, empty array means including every task
   eventPropsMap?: EventPropsMap; // event info map
   newTaskFilePaths?: string[]; // New setting for multiple task creation file paths
-  externalSources?: ExternalSource[]; // external calendar sources (e.g. ICS files)
+  externalSources?: ExternalSource[]; // external calendar sources (ICS files or URLs)
 }
 
 /**
@@ -63,7 +90,7 @@ export interface CalendarSettings {
   includedTags: string[]; // included tags, empty array means including every task
   eventPropsMap: EventPropsMap; // event info map
   newTaskFilePaths: string[]; // New setting for multiple task creation file paths
-  externalSources: ExternalSource[]; // external calendar sources (e.g. ICS files)
+  externalSources: ExternalSource[]; // external calendar sources (ICS files or URLs)
 }
 
 export type LogLevel = 'error' | 'warn' | 'log';

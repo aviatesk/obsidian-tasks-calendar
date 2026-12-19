@@ -2,7 +2,7 @@
   "id": "tasks-calendar",
   "name": "Tasks Calendar",
   "version": "0.1.10",
-  "minAppVersion": "1.8.0",
+  "minAppVersion": "1.11.4",
   "description": "Visualize tasks on an interactive calendar powered by FullCalendar and Dataview.",
   "author": "Shuhei Kadowaki",
   "authorUrl": "https://github.com/aviatesk",

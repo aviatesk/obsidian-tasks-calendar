@@ -41,8 +41,14 @@ and this project adheres to
   task line, rendered as Markdown. Internal links in the body are clickable.
 - Events of tasks that have a body are marked with a small icon in front of the
   title.
+- External calendar sources can now be ICS URLs, such as the secret address of a
+  Google Calendar, besides ICS files in the vault. The URL is kept in Obsidian's
+  secret storage, not in `data.json`. It is fetched while a calendar view is
+  open, again every 15 minutes, and when **Refresh tasks** is selected.
 
 ### Changed
+
+- The minimum Obsidian version is now 1.11.4, which added the secret storage.
 
 - Events now use only the first line of a task as their title. The body of a
   multi-line task is no longer appended to the title.

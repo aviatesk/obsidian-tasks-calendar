@@ -1,6 +1,6 @@
 import { EventInput } from '@fullcalendar/core';
 import { DateTime } from 'luxon';
-import { ExternalSource } from '../TasksCalendarSettings';
+import { ExternalSource, externalSourceName } from '../TasksCalendarSettings';
 import { createLogger } from '../logging';
 
 const logger = createLogger('IcsParser');
@@ -129,7 +129,7 @@ function buildEvent(
   }
 
   const summary = props.get('SUMMARY');
-  const title = summary ? unescapeIcsText(summary) : source.path;
+  const title = summary ? unescapeIcsText(summary) : externalSourceName(source);
 
   const description = props.get('DESCRIPTION');
 
@@ -147,7 +147,7 @@ function buildEvent(
       isExternal: true,
       opacity: source.opacity,
       ...(description && { description: unescapeIcsText(description) }),
-      sourcePath: source.path,
+      sourceName: externalSourceName(source),
     },
   };
 }

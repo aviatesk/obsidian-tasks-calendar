@@ -203,11 +203,21 @@ You can install Tasks Calendar either via
   `<name> (completed <date>).md` and a new file with the original name is
   created with the updated due date.
 
-- **External calendar sources** You can overlay events from local ICS files onto
-  the calendar. Open a calendar's settings modal and scroll to the "External
-  calendar sources" section. Add an `.ics` file path from your vault, choose a
-  color and opacity, and the events will appear as read-only overlays. The
-  calendar automatically refreshes when a configured ICS file changes.
+- **External calendar sources** You can overlay events from ICS files in the
+  vault or from ICS URLs onto the calendar. Open a calendar's settings modal and
+  scroll to the "External calendar sources" section. Add an `.ics` file path
+  from your vault, or an ICS URL, choose a color and opacity, and the events
+  will appear as read-only overlays. The calendar automatically refreshes when a
+  configured ICS file changes.
+
+  An ICS URL, such as the secret address of a Google Calendar, is kept in
+  Obsidian's secret storage (**Settings → Keychain**) rather than in the
+  plugin's `data.json`, since anyone who knows it can read the calendar. Select
+  **Link...** to choose or create the secret that holds it. The secret storage
+  is local to each device, so create the secret under the same name on each
+  device. While a calendar view is open, the plugin fetches each ICS URL with
+  Obsidian's `requestUrl`, and fetches it again when it is older than 15 minutes
+  or when you select **Refresh tasks**. No other data is sent.
 
   The ICS parser supports standard `VEVENT` entries including all-day events,
   timed events with UTC or timezone-aware datetimes, and RFC 5545 line

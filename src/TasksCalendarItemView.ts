@@ -17,6 +17,7 @@ import {
   VIEW_TYPE,
   HOVER_LINK_SOURCE,
   FIRST_DAY,
+  isUrlSource,
 } from './TasksCalendarSettings';
 import TasksCalendarPlugin from './main';
 import React from 'react';
@@ -37,10 +38,11 @@ import updateTaskDates, {
 import { createTask } from './backend/create';
 import { deleteTask } from './backend/delete';
 import handleError, { StaleTaskError } from './backend/error-handling';
-import { parseIcsEvents } from './backend/ics';
+import { ExternalSourceReader } from './backend/external-sources';
 import { createLogger } from './logging';
 
 const REINDEX_WAIT_MS = 5000;
+const FEED_CHECK_INTERVAL_MS = 60 * 1000;
 
 export class TasksCalendarItemView extends ItemView {
   private readonly logger = createLogger('ItemView');
@@ -53,10 +55,14 @@ export class TasksCalendarItemView extends ItemView {
   private plugin: TasksCalendarPlugin;
   private footerEl: HTMLElement | null = null;
   private closeDropdown: ((event: MouseEvent) => void) | null = null;
+  private readonly externalSources: ExternalSourceReader;
 
   constructor(leaf: WorkspaceLeaf, plugin: TasksCalendarPlugin) {
     super(leaf);
     this.plugin = plugin;
+    this.externalSources = new ExternalSourceReader(this.app, () =>
+      this.calendar?.refetchEvents()
+    );
   }
 
   getViewType(): string {
@@ -326,12 +332,19 @@ export class TasksCalendarItemView extends ItemView {
     this.registerEvent(
       this.app.vault.on('modify', file => {
         if (
-          this.settings.externalSources.some(s => s.path === file.path) &&
+          this.settings.externalSources.some(
+            s => !isUrlSource(s) && s.path === file.path
+          ) &&
           this.calendar
         ) {
           this.calendar.refetchEvents();
         }
       })
+    );
+    this.registerInterval(
+      window.setInterval(() => {
+        this.externalSources.refreshStaleFeeds(this.settings.externalSources);
+      }, FEED_CHECK_INTERVAL_MS)
     );
   }
 
@@ -852,38 +865,14 @@ export class TasksCalendarItemView extends ItemView {
         );
         return;
       }
-      const externalEvents = await this.fetchExternalEvents();
+      const externalEvents = await this.externalSources.readEvents(
+        this.settings.externalSources
+      );
       this.logger.log(
         `Fetched ${taskEvents.length} task events, ${externalEvents.length} external events`
       );
       successCallback([...taskEvents, ...externalEvents]);
     })();
-  }
-
-  private async fetchExternalEvents(): Promise<EventInput[]> {
-    const sources = this.settings.externalSources;
-    if (sources.length === 0) return [];
-
-    const results: EventInput[] = [];
-    for (const source of sources) {
-      const file = this.app.vault.getAbstractFileByPath(source.path);
-      if (!(file instanceof TFile)) {
-        this.logger.warn(`External source file not found: ${source.path}`);
-        continue;
-      }
-      let content: string;
-      try {
-        content = await this.app.vault.read(file);
-      } catch (error) {
-        this.logger.warn(
-          `Failed to read external source ${source.path}: ${error}`
-        );
-        continue;
-      }
-      const events = parseIcsEvents(content, source);
-      results.push(...events);
-    }
-    return results;
   }
 
   private setupResizeObserver(calendarEl: HTMLElement) {
@@ -994,6 +983,7 @@ export class TasksCalendarItemView extends ItemView {
       },
       onRefresh: () => {
         this.settings = this.plugin.configManager.getCalendarSettings();
+        this.externalSources.expireFeeds();
         if (this.calendar) {
           this.calendar.refetchEvents();
         }

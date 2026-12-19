@@ -1,12 +1,29 @@
-import { App, Modal, Setting } from 'obsidian';
+import { App, Modal, SecretComponent, Setting } from 'obsidian';
 import {
   CalendarSettings,
   DEFAULT_CALENDAR_SETTINGS,
   ExternalSource,
+  ExternalSourceStyle,
+  externalSourceName,
+  isUrlSource,
 } from '../TasksCalendarSettings';
 import { normalizeTag } from '../backend/tag';
 import { ConfirmModal } from './ConfirmModal';
 import { PathSuggest } from './PathSuggest';
+
+const DEFAULT_SOURCE_COLOR = '#3788d8';
+const DEFAULT_SOURCE_OPACITY = 1;
+
+function prependColorInput(
+  setting: Setting,
+  value: string,
+  onInput: (color: string) => void
+): void {
+  const input = setting.controlEl.createEl('input', { type: 'color', value });
+  input.addClass('tasks-calendar-external-source-color-input');
+  input.addEventListener('input', () => onInput(input.value));
+  setting.controlEl.insertBefore(input, setting.controlEl.firstChild);
+}
 
 export class CalendarSettingsModal extends Modal {
   private settings: CalendarSettings;
@@ -206,77 +223,88 @@ export class CalendarSettingsModal extends Modal {
   }
 
   private buildExternalSourcesSection(el: HTMLElement): void {
-    const DEFAULT_COLOR = '#3788d8';
-    const DEFAULT_OPACITY = 1;
-
     new Setting(el)
       .setName('External calendar sources')
-      // eslint-disable-next-line obsidianmd/ui/sentence-case -- ICS is a standard acronym
-      .setDesc('ICS files from the vault to overlay on the calendar.')
+      .setDesc(
+        // eslint-disable-next-line obsidianmd/ui/sentence-case -- ICS is a standard acronym
+        'ICS files from the vault or ICS URLs to overlay on the calendar.'
+      )
       .setHeading();
 
-    const sources = this.settings.externalSources;
+    for (const source of this.settings.externalSources) {
+      this.buildExternalSourceRow(el, source);
+    }
+    this.buildAddFileSourceRow(el);
+    this.buildAddUrlSourceRow(el);
+  }
 
-    for (const source of sources) {
-      const sourceSetting = new Setting(el);
+  private buildExternalSourceRow(el: HTMLElement, source: ExternalSource) {
+    const name = externalSourceName(source);
+    const sourceSetting = new Setting(el);
 
-      const swatch = sourceSetting.nameEl.createSpan({
-        cls: 'tasks-calendar-external-source-swatch',
-      });
-      swatch.style.backgroundColor = source.color;
-      swatch.style.opacity = String(source.opacity);
-      sourceSetting.nameEl.appendText(source.path);
-
-      const colorInput = sourceSetting.controlEl.createEl('input', {
-        type: 'color',
-        value: source.color,
-      });
-      colorInput.addClass('tasks-calendar-external-source-color-input');
-      colorInput.addEventListener('input', () => {
-        this.updateExternalSource(source.path, { color: colorInput.value });
-      });
-
-      sourceSetting.addSlider(slider =>
-        slider
-          .setLimits(0.1, 1.0, 0.1)
-          .setValue(source.opacity)
-          .setDynamicTooltip()
-          .onChange(value => {
-            this.updateExternalSource(source.path, { opacity: value });
-          })
-      );
-
-      sourceSetting.addExtraButton(btn =>
-        btn
-          .setIcon('x')
-          .setTooltip('Remove')
-          .onClick(() => {
-            this.update(
-              'externalSources',
-              sources.filter(s => s.path !== source.path)
-            );
-            this.buildContent();
-          })
-      );
+    const swatch = sourceSetting.nameEl.createSpan({
+      cls: 'tasks-calendar-external-source-swatch',
+    });
+    swatch.style.backgroundColor = source.color;
+    swatch.style.opacity = String(source.opacity);
+    sourceSetting.nameEl.appendText(name);
+    if (isUrlSource(source)) {
+      sourceSetting.setDesc('URL from the secret of this name');
     }
 
+    prependColorInput(sourceSetting, source.color, color => {
+      this.updateExternalSource(name, { color });
+    });
+
+    sourceSetting.addSlider(slider =>
+      slider
+        .setLimits(0.1, 1.0, 0.1)
+        .setValue(source.opacity)
+        .setDynamicTooltip()
+        .onChange(value => {
+          this.updateExternalSource(name, { opacity: value });
+        })
+    );
+
+    sourceSetting.addExtraButton(btn =>
+      btn
+        .setIcon('x')
+        .setTooltip('Remove')
+        .onClick(() => {
+          this.update(
+            'externalSources',
+            this.settings.externalSources.filter(
+              s => externalSourceName(s) !== name
+            )
+          );
+          this.buildContent();
+        })
+    );
+  }
+
+  private addExternalSource(source: ExternalSource): void {
+    const sources = this.settings.externalSources;
+    const name = externalSourceName(source);
+    if (!name || sources.some(s => externalSourceName(s) === name)) return;
+    this.update('externalSources', [...sources, source]);
+    this.buildContent();
+  }
+
+  private buildAddFileSourceRow(el: HTMLElement): void {
     let newPath = '';
-    let newColor = DEFAULT_COLOR;
+    let newColor = DEFAULT_SOURCE_COLOR;
 
     const addSource = () => {
-      const trimmed = newPath.trim();
-      if (trimmed && !sources.some(s => s.path === trimmed)) {
-        const newSource: ExternalSource = {
-          path: trimmed,
-          color: newColor,
-          opacity: DEFAULT_OPACITY,
-        };
-        this.update('externalSources', [...sources, newSource]);
-        this.buildContent();
-      }
+      this.addExternalSource({
+        path: newPath.trim(),
+        color: newColor,
+        opacity: DEFAULT_SOURCE_OPACITY,
+      });
     };
 
-    const setting = new Setting(el);
+    const setting = new Setting(el)
+      // eslint-disable-next-line obsidianmd/ui/sentence-case -- ICS is a standard acronym
+      .setName('ICS file');
     setting
       .addSearch(search => {
         search.setPlaceholder('Add .ics file path...').onChange(value => {
@@ -300,23 +328,48 @@ export class CalendarSettingsModal extends Modal {
       })
       .addButton(btn => btn.setButtonText('Add').onClick(addSource));
 
-    const colorInput = setting.controlEl.createEl('input', {
-      type: 'color',
-      value: DEFAULT_COLOR,
+    prependColorInput(setting, newColor, color => {
+      newColor = color;
     });
-    colorInput.addClass('tasks-calendar-external-source-color-input');
-    colorInput.addEventListener('input', () => {
-      newColor = colorInput.value;
+  }
+
+  private buildAddUrlSourceRow(el: HTMLElement): void {
+    let newSecret: string | null = null;
+    let newColor = DEFAULT_SOURCE_COLOR;
+
+    const addSource = () => {
+      if (!newSecret) return;
+      this.addExternalSource({
+        secret: newSecret,
+        color: newColor,
+        opacity: DEFAULT_SOURCE_OPACITY,
+      });
+    };
+
+    const setting = new Setting(el)
+      // eslint-disable-next-line obsidianmd/ui/sentence-case -- ICS is a standard acronym
+      .setName('ICS URL')
+      .setDesc(
+        'Select or create a secret that holds the URL, such as the secret address of a Google calendar. The URL is fetched every 15 minutes while the calendar is open.'
+      )
+      .addComponent(controlEl =>
+        new SecretComponent(this.app, controlEl).onChange(value => {
+          newSecret = value;
+        })
+      )
+      .addButton(btn => btn.setButtonText('Add').onClick(addSource));
+
+    prependColorInput(setting, newColor, color => {
+      newColor = color;
     });
-    setting.controlEl.insertBefore(colorInput, setting.controlEl.firstChild);
   }
 
   private updateExternalSource(
-    path: string,
-    changes: Partial<Omit<ExternalSource, 'path'>>
+    name: string,
+    changes: Partial<ExternalSourceStyle>
   ): void {
     const sources = this.settings.externalSources.map(s =>
-      s.path === path ? { ...s, ...changes } : s
+      externalSourceName(s) === name ? { ...s, ...changes } : s
     );
     this.update('externalSources', sources);
   }
