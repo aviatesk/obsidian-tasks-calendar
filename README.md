@@ -164,6 +164,10 @@ You can install Tasks Calendar either via
 - **Opening the calendar** Use the ribbon icon or the `Open Tasks Calendar`
   command. The calendar view opens automatically on startup after a brief delay.
 
+- **Moving to another period** Click the title, such as "December 2026", to open
+  a list of the months, weeks, or days around the one shown, following the view.
+  Scroll it and click a row to go there.
+
 - **Writing tasks** Add a Dataview inline field `[due:: YYYY-MM-DD]` to any
   checklist item to make it appear on the calendar. Use `[start:: YYYY-MM-DD]`
   together with `[due:: YYYY-MM-DD]` for multi-day tasks, or append a time like

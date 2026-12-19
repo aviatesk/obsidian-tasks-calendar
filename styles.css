@@ -328,6 +328,72 @@
   font-weight: 500;
 }
 
+/* The title opens the period scroller */
+.tasks-calendar-container .fc-toolbar-title {
+  cursor: pointer;
+  padding: 2px 8px;
+  border-radius: var(--radius-s);
+}
+
+.tasks-calendar-container .fc-toolbar-title:hover {
+  background-color: var(--background-modifier-hover);
+}
+
+.tasks-calendar-period-scroller {
+  position: fixed;
+  z-index: var(--layer-menu);
+  display: flex;
+  flex-direction: column;
+  background-color: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  box-shadow: var(--shadow-s);
+  overflow: hidden;
+}
+
+.tasks-calendar-period-scroller .period-scroller-list {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.tasks-calendar-period-scroller .period-scroller-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 6px 12px 4px;
+  background-color: var(--background-secondary);
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+  font-weight: var(--font-semibold);
+}
+
+.tasks-calendar-period-scroller .period-scroller-row {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: var(--text-normal);
+  font-variant-numeric: tabular-nums;
+}
+
+.tasks-calendar-period-scroller .period-scroller-row:hover {
+  background-color: var(--background-modifier-hover);
+}
+
+.tasks-calendar-period-scroller .period-scroller-row.is-today {
+  color: var(--text-accent);
+}
+
+.tasks-calendar-period-scroller .period-scroller-row.is-current {
+  background-color: var(--background-modifier-active-hover);
+  font-weight: var(--font-semibold);
+}
+
+.is-mobile .tasks-calendar-period-scroller .period-scroller-row {
+  padding: 10px 14px;
+}
+
 /* Style the header buttons */
 .tasks-calendar-container .fc-toolbar-chunk {
   position: relative;

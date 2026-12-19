@@ -51,6 +51,9 @@ and this project adheres to
   its tasks and for each source next to the calendar selector. Clicking one
   hides or shows its events, and the calendar remembers the choice. In a narrow
   view, such as a sidebar, the toggles get a row of their own.
+- Clicking the calendar's title opens a scrollable list of the periods around
+  the one shown, to go to another one: months in the month view, weeks in the
+  week and list views, three days in the 3 days view, and days in the day view.
 
 ### Changed
 

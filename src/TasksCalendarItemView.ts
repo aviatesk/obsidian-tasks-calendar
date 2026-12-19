@@ -27,6 +27,7 @@ import {
 } from './frontend/CalendarFooter';
 import { TaskTooltipModal } from './frontend/TaskClickTooltip';
 import { ExternalEventModal } from './frontend/ExternalEventModal';
+import { PeriodScroller } from './frontend/PeriodScroller';
 import getTasksAsEvents from './backend/query';
 import openTask from './backend/open';
 import updateTaskDates, {
@@ -81,6 +82,7 @@ export class TasksCalendarItemView extends ItemView {
   private plugin: TasksCalendarPlugin;
   private footerEl: HTMLElement | null = null;
   private closeDropdown: ((event: MouseEvent) => void) | null = null;
+  private periodScroller: PeriodScroller | null = null;
   private readonly externalSources: ExternalSourceReader;
 
   constructor(leaf: WorkspaceLeaf, plugin: TasksCalendarPlugin) {
@@ -335,6 +337,15 @@ export class TasksCalendarItemView extends ItemView {
     );
 
     this.calendar.render();
+
+    // FullCalendar may replace the title element, so the click on it is
+    // caught on the calendar.
+    this.registerDomEvent(calendarEl, 'click', evt => {
+      const title = (evt.target as HTMLElement).closest<HTMLElement>(
+        '.fc-toolbar-title'
+      );
+      if (title) this.togglePeriodScroller(title);
+    });
 
     setTimeout(() => {
       if (this.calendar) {
@@ -921,9 +932,22 @@ export class TasksCalendarItemView extends ItemView {
     this.resizeObserver.observe(this.containerEl);
   }
 
+  private togglePeriodScroller(titleEl: HTMLElement) {
+    if (this.periodScroller?.isOpen) {
+      this.periodScroller.close();
+      this.periodScroller = null;
+      return;
+    }
+    if (!this.calendar) return;
+    this.periodScroller = new PeriodScroller(this.calendar, titleEl);
+    this.periodScroller.open();
+  }
+
   async onClose() {
     await super.onClose();
     this.closeActiveTooltip();
+    this.periodScroller?.close();
+    this.periodScroller = null;
     this.recentWrites.clear();
 
     if (this.calendarFooter) {
