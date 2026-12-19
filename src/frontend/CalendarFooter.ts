@@ -1,5 +1,9 @@
 import { App, setIcon, setTooltip } from 'obsidian';
-import { CalendarSettings } from '../TasksCalendarSettings';
+import {
+  CalendarSettings,
+  externalSourceLabel,
+  externalSourceName,
+} from '../TasksCalendarSettings';
 import { CalendarSettingsModal } from './CalendarSettingsModal';
 import { ConfirmModal } from './ConfirmModal';
 
@@ -18,10 +22,17 @@ export interface CalendarFooterCallbacks {
 export class CalendarFooter {
   private containerEl: HTMLElement;
   private callbacks: CalendarFooterCallbacks;
+  private resizeObserver: ResizeObserver;
 
   constructor(containerEl: HTMLElement, callbacks: CalendarFooterCallbacks) {
     this.containerEl = containerEl;
     this.callbacks = callbacks;
+    // Deferred to the next frame: changing the footer's height inside the
+    // observer's callback would make it report a loop.
+    this.resizeObserver = new ResizeObserver(() => {
+      window.requestAnimationFrame(() => this.updateLayout());
+    });
+    this.resizeObserver.observe(containerEl);
     this.render();
   }
 
@@ -37,11 +48,43 @@ export class CalendarFooter {
     const contentEl = footerEl.createDiv({ cls: 'calendar-footer-content' });
 
     this.buildSelector(contentEl);
+    this.buildSourceToggles(contentEl);
     this.buildActions(contentEl);
+    this.updateLayout();
   }
 
   destroy(): void {
+    this.resizeObserver.disconnect();
     this.containerEl.empty();
+  }
+
+  /**
+   * Gives the source toggles a row of their own when the selector, the
+   * toggles and the actions do not fit in one, as in a sidebar.
+   */
+  private updateLayout(): void {
+    const contentEl = this.containerEl.querySelector<HTMLElement>(
+      '.calendar-footer-content'
+    );
+    const togglesEl = contentEl?.querySelector<HTMLElement>(
+      '.calendar-source-toggles'
+    );
+    if (!contentEl || !togglesEl || contentEl.clientWidth === 0) return;
+
+    const gap = (el: HTMLElement) =>
+      parseFloat(getComputedStyle(el).columnGap) || 0;
+    const widthOf = (els: HTMLElement[], gapWidth: number) =>
+      els.reduce((sum, el) => sum + el.offsetWidth, 0) +
+      gapWidth * Math.max(els.length - 1, 0);
+    const toggles = Array.from(togglesEl.children) as HTMLElement[];
+    const others = Array.from(contentEl.children).filter(
+      el => el !== togglesEl
+    ) as HTMLElement[];
+    const rowWidth =
+      widthOf(others, 0) +
+      widthOf(toggles, gap(togglesEl)) +
+      gap(contentEl) * others.length;
+    contentEl.toggleClass('is-stacked', rowWidth > contentEl.clientWidth);
   }
 
   private buildSelector(parentEl: HTMLElement): void {
@@ -72,6 +115,68 @@ export class CalendarFooter {
       cls: 'calendar-selector-chevron',
     });
     setIcon(chevronIcon, 'chevron-down');
+  }
+
+  /**
+   * One colored toggle for the tasks and one for each external source, shown
+   * only when there are external sources to tell apart from the tasks.
+   */
+  private buildSourceToggles(parentEl: HTMLElement): void {
+    const settings = this.callbacks.getCalendarSettings(
+      this.callbacks.activeCalendarId
+    );
+    if (settings.externalSources.length === 0) return;
+
+    const togglesEl = parentEl.createDiv({ cls: 'calendar-source-toggles' });
+    this.createSourceToggle(togglesEl, {
+      label: 'tasks',
+      color: 'var(--interactive-accent)',
+      hidden: settings.tasksHidden,
+      cls: 'is-tasks',
+      toggled: () => ({ ...settings, tasksHidden: !settings.tasksHidden }),
+    });
+    for (const source of settings.externalSources) {
+      const name = externalSourceName(source);
+      this.createSourceToggle(togglesEl, {
+        label: externalSourceLabel(source),
+        color: source.color,
+        hidden: source.hidden ?? false,
+        toggled: () => ({
+          ...settings,
+          externalSources: settings.externalSources.map(s => {
+            if (externalSourceName(s) !== name) return s;
+            const { hidden, ...shown } = s;
+            return hidden ? shown : { ...shown, hidden: true };
+          }),
+        }),
+      });
+    }
+  }
+
+  private createSourceToggle(
+    parentEl: HTMLElement,
+    opts: {
+      label: string;
+      color: string;
+      hidden: boolean;
+      cls?: string;
+      toggled: () => CalendarSettings;
+    }
+  ): void {
+    const button = parentEl.createEl('button', {
+      cls: ['calendar-source-toggle', ...(opts.cls ? [opts.cls] : [])],
+      attr: { 'aria-pressed': String(!opts.hidden) },
+    });
+    button.toggleClass('is-hidden', opts.hidden);
+    button.style.setProperty('--source-color', opts.color);
+    button.createSpan({ cls: 'calendar-source-toggle-dot' });
+    setTooltip(button, `${opts.hidden ? 'Show' : 'Hide'} ${opts.label}`, {
+      placement: 'top',
+    });
+    button.addEventListener('click', () => {
+      this.callbacks.onSettingsChange(opts.toggled());
+      this.render();
+    });
   }
 
   private buildActions(parentEl: HTMLElement): void {

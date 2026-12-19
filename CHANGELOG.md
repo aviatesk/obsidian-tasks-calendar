@@ -45,10 +45,20 @@ and this project adheres to
   Google Calendar, besides ICS files in the vault. The URL is kept in Obsidian's
   secret storage, not in `data.json`. It is fetched while a calendar view is
   open, again every 15 minutes, and when **Refresh tasks** is selected.
+- Events of external calendar sources can now be clicked to show their details:
+  the source, the date and time, the location, and the description.
+- When a calendar has external sources, the footer shows a colored toggle for
+  its tasks and for each source next to the calendar selector. Clicking one
+  hides or shows its events, and the calendar remembers the choice. In a narrow
+  view, such as a sidebar, the toggles get a row of their own.
 
 ### Changed
 
 - The minimum Obsidian version is now 1.11.4, which added the secret storage.
+- The calendar selector in the footer is now only as wide as the calendar's
+  name, instead of taking up most of the footer.
+- The view menu button now shows the name of the current view, such as "Month",
+  instead of "Views".
 
 - Events now use only the first line of a task as their title. The body of a
   multi-line task is no longer appended to the title.
@@ -73,6 +83,11 @@ and this project adheres to
 - Tasks inside blockquotes and callouts can now be updated from the calendar.
   Changing their status, dates, text, or recurrence used to fail with an
   "Invalid task format" error.
+- External events now read a title or description whose ICS property carries
+  parameters, such as `SUMMARY;LANGUAGE=ja:…`. Such a title used to be replaced
+  by the name of the source, and such a description was dropped.
+- In the month view, an external event with start and end times on a single day
+  now has its source's color. It used to take the color of the tasks.
 - Updating or deleting a task no longer risks modifying another line when lines
   were added to or removed from the note just before. The calendar now verifies
   that the line still holds the task, and asks to try again otherwise.

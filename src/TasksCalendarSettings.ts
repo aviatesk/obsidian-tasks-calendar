@@ -25,7 +25,11 @@ export interface ExternalSourceStyle {
   opacity: number;
 }
 
-export interface FileExternalSource extends ExternalSourceStyle {
+interface ExternalSourceBase extends ExternalSourceStyle {
+  hidden?: boolean;
+}
+
+export interface FileExternalSource extends ExternalSourceBase {
   path: string;
 }
 
@@ -33,7 +37,7 @@ export interface FileExternalSource extends ExternalSourceStyle {
  * An ICS feed whose URL is kept in `app.secretStorage` under the ID `secret`,
  * so that the URL itself never lands in data.json.
  */
-export interface UrlExternalSource extends ExternalSourceStyle {
+export interface UrlExternalSource extends ExternalSourceBase {
   secret: string;
 }
 
@@ -51,6 +55,12 @@ export function isUrlSource(
  */
 export function externalSourceName(source: ExternalSource): string {
   return isUrlSource(source) ? source.secret : source.path;
+}
+
+export function externalSourceLabel(source: ExternalSource): string {
+  if (isUrlSource(source)) return source.secret;
+  const fileName = source.path.split('/').pop() ?? source.path;
+  return fileName.replace(/\.ics$/i, '');
 }
 
 /**
@@ -71,6 +81,7 @@ export interface UserCalendarSettings {
   eventPropsMap?: EventPropsMap; // event info map
   newTaskFilePaths?: string[]; // New setting for multiple task creation file paths
   externalSources?: ExternalSource[]; // external calendar sources (ICS files or URLs)
+  tasksHidden?: boolean; // hide the tasks, showing only external sources
 }
 
 /**
@@ -91,6 +102,7 @@ export interface CalendarSettings {
   eventPropsMap: EventPropsMap; // event info map
   newTaskFilePaths: string[]; // New setting for multiple task creation file paths
   externalSources: ExternalSource[]; // external calendar sources (ICS files or URLs)
+  tasksHidden: boolean; // hide the tasks, showing only external sources
 }
 
 export type LogLevel = 'error' | 'warn' | 'log';
@@ -155,6 +167,7 @@ export const DEFAULT_CALENDAR_SETTINGS: CalendarSettings = {
   },
   newTaskFilePaths: ['Tasks.md'], // Default file path for new tasks
   externalSources: [],
+  tasksHidden: false,
 };
 
 export const DEFAULT_PLUGIN_SETTINGS: PluginSettings = {
@@ -201,6 +214,8 @@ export function toUserCalendarSettings(
     userSettings.startDateProperty = settings.startDateProperty;
   if (settings.newTaskFilePaths !== DEFAULT_CALENDAR_SETTINGS.newTaskFilePaths)
     userSettings.newTaskFilePaths = settings.newTaskFilePaths;
+  if (settings.tasksHidden !== DEFAULT_CALENDAR_SETTINGS.tasksHidden)
+    userSettings.tasksHidden = settings.tasksHidden;
 
   // For arrays and objects, we need to check if they're different
   if (

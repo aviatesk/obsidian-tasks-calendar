@@ -1,6 +1,10 @@
 import { EventInput } from '@fullcalendar/core';
 import { DateTime } from 'luxon';
-import { ExternalSource, externalSourceName } from '../TasksCalendarSettings';
+import {
+  ExternalSource,
+  externalSourceLabel,
+  externalSourceName,
+} from '../TasksCalendarSettings';
 import { createLogger } from '../logging';
 
 const logger = createLogger('IcsParser');
@@ -95,7 +99,7 @@ function parseIcsDate(key: string, value: string): IcsDateResult | null {
   return { date: dt.toJSDate(), allDay: false };
 }
 
-function findDateProp(
+function findProp(
   props: Map<string, string>,
   prefix: string
 ): { key: string; value: string } | null {
@@ -111,7 +115,7 @@ function buildEvent(
   props: Map<string, string>,
   source: ExternalSource
 ): EventInput | null {
-  const startEntry = findDateProp(props, 'DTSTART');
+  const startEntry = findProp(props, 'DTSTART');
   if (!startEntry) return null;
 
   const startResult = parseIcsDate(startEntry.key, startEntry.value);
@@ -119,7 +123,7 @@ function buildEvent(
 
   let end: Date | undefined;
   let allDay = startResult.allDay;
-  const endEntry = findDateProp(props, 'DTEND');
+  const endEntry = findProp(props, 'DTEND');
   if (endEntry) {
     const endResult = parseIcsDate(endEntry.key, endEntry.value);
     if (endResult) {
@@ -128,26 +132,32 @@ function buildEvent(
     }
   }
 
-  const summary = props.get('SUMMARY');
-  const title = summary ? unescapeIcsText(summary) : externalSourceName(source);
-
-  const description = props.get('DESCRIPTION');
+  const textProp = (name: string) => {
+    const value = findProp(props, name)?.value;
+    return value ? unescapeIcsText(value) : undefined;
+  };
+  const description = textProp('DESCRIPTION');
+  const location = textProp('LOCATION');
 
   return {
-    title,
+    title: textProp('SUMMARY') ?? externalSourceLabel(source),
     start: startResult.date,
     end,
     allDay,
     backgroundColor: source.color,
     textColor: 'var(--text-on-accent)',
-    display: 'auto',
+    // A timed event within one day would otherwise be a dot event, which
+    // ignores the background color and takes the tasks' accent color.
+    display: 'block',
     classNames: ['tasks-calendar-event-external'],
     editable: false,
     extendedProps: {
       isExternal: true,
       opacity: source.opacity,
-      ...(description && { description: unescapeIcsText(description) }),
+      ...(description && { description }),
+      ...(location && { location }),
       sourceName: externalSourceName(source),
+      sourceLabel: externalSourceLabel(source),
     },
   };
 }

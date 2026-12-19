@@ -26,6 +26,7 @@ import {
   CalendarFooterCallbacks,
 } from './frontend/CalendarFooter';
 import { TaskTooltipModal } from './frontend/TaskClickTooltip';
+import { ExternalEventModal } from './frontend/ExternalEventModal';
 import getTasksAsEvents from './backend/query';
 import openTask from './backend/open';
 import updateTaskDates, {
@@ -43,6 +44,31 @@ import { createLogger } from './logging';
 
 const REINDEX_WAIT_MS = 5000;
 const FEED_CHECK_INTERVAL_MS = 60 * 1000;
+
+const VIEW_OPTIONS = [
+  { name: 'Month', value: 'dayGridMonth' },
+  { name: 'Week', value: 'timeGridWeek' },
+  { name: '3 Days', value: 'timeGridThreeDay' },
+  { name: 'Day', value: 'timeGridDay' },
+  { name: 'List', value: 'listWeek' },
+];
+
+function viewName(viewType: string): string {
+  return VIEW_OPTIONS.find(view => view.value === viewType)?.name ?? 'Views';
+}
+
+/**
+ * Shows the name of the current view on the view menu button. FullCalendar
+ * renders the button's text only from its options, so the text node is
+ * updated in place, which keeps the dropdown appended to the button.
+ */
+function setViewMenuLabel(calendarEl: HTMLElement, viewType: string): void {
+  const button = calendarEl.querySelector('.fc-viewMenu-button');
+  const label = Array.from(button?.childNodes ?? []).find(
+    node => node.nodeType === Node.TEXT_NODE
+  );
+  if (label) label.textContent = viewName(viewType);
+}
 
 export class TasksCalendarItemView extends ItemView {
   private readonly logger = createLogger('ItemView');
@@ -154,6 +180,7 @@ export class TasksCalendarItemView extends ItemView {
         minute: '2-digit',
         hour12: false,
       },
+      datesSet: info => setViewMenuLabel(calendarEl, info.view.type),
       eventDidMount: info => {
         const opacity = info.event.extendedProps.opacity as number | undefined;
         if (opacity !== undefined) {
@@ -170,6 +197,11 @@ export class TasksCalendarItemView extends ItemView {
       },
       eventClick: info => {
         this.closeActiveTooltip();
+
+        if (info.event.extendedProps.isExternal) {
+          new ExternalEventModal(this.app, info.event).open();
+          return;
+        }
 
         const filePath = info.event.extendedProps.filePath;
         const line = info.event.extendedProps.line;
@@ -214,7 +246,7 @@ export class TasksCalendarItemView extends ItemView {
           },
         },
         viewMenu: {
-          text: 'Views',
+          text: viewName(this.settings.viewType),
           click: e => {
             const button = e.currentTarget as HTMLElement;
             let dropdown = button.querySelector<HTMLElement>('.view-dropdown');
@@ -235,15 +267,8 @@ export class TasksCalendarItemView extends ItemView {
             dropdown.empty();
             const currentView =
               this.calendar?.view.type ?? this.settings.viewType;
-            const views = [
-              { name: 'Month', value: 'dayGridMonth' },
-              { name: 'Week', value: 'timeGridWeek' },
-              { name: '3 Days', value: 'timeGridThreeDay' },
-              { name: 'Day', value: 'timeGridDay' },
-              { name: 'List', value: 'listWeek' },
-            ];
 
-            views.forEach(view => {
+            VIEW_OPTIONS.forEach(view => {
               const option = dropdown.createDiv({
                 cls:
                   'view-option' +
@@ -343,7 +368,7 @@ export class TasksCalendarItemView extends ItemView {
     );
     this.registerInterval(
       window.setInterval(() => {
-        this.externalSources.refreshStaleFeeds(this.settings.externalSources);
+        this.externalSources.refreshStaleFeeds(this.visibleExternalSources());
       }, FEED_CHECK_INTERVAL_MS)
     );
   }
@@ -846,33 +871,39 @@ export class TasksCalendarItemView extends ItemView {
     failureCallback: (error: Error) => void
   ) {
     void (async () => {
-      const dataviewApi = this.plugin.dataviewApi;
-      if (!dataviewApi) {
-        this.logger.warn('Dataview plugin not available');
-        new Notice(
-          'Dataview plugin is not available. Tasks calendar may not work correctly.'
-        );
-        failureCallback(new Error('Dataview plugin is not available'));
-        return;
-      }
-      let taskEvents: EventInput[];
-      try {
-        taskEvents = getTasksAsEvents(dataviewApi, this.settings);
-      } catch (error) {
-        this.logger.warn(`Failed to fetch task events: ${error}`);
-        failureCallback(
-          error instanceof Error ? error : new Error(String(error))
-        );
-        return;
+      let taskEvents: EventInput[] = [];
+      if (!this.settings.tasksHidden) {
+        const dataviewApi = this.plugin.dataviewApi;
+        if (!dataviewApi) {
+          this.logger.warn('Dataview plugin not available');
+          new Notice(
+            'Dataview plugin is not available. Tasks calendar may not work correctly.'
+          );
+          failureCallback(new Error('Dataview plugin is not available'));
+          return;
+        }
+        try {
+          taskEvents = getTasksAsEvents(dataviewApi, this.settings);
+        } catch (error) {
+          this.logger.warn(`Failed to fetch task events: ${error}`);
+          failureCallback(
+            error instanceof Error ? error : new Error(String(error))
+          );
+          return;
+        }
       }
       const externalEvents = await this.externalSources.readEvents(
-        this.settings.externalSources
+        this.visibleExternalSources()
       );
       this.logger.log(
         `Fetched ${taskEvents.length} task events, ${externalEvents.length} external events`
       );
       successCallback([...taskEvents, ...externalEvents]);
     })();
+  }
+
+  private visibleExternalSources() {
+    return this.settings.externalSources.filter(s => !s.hidden);
   }
 
   private setupResizeObserver(calendarEl: HTMLElement) {

@@ -409,9 +409,22 @@
 }
 
 .tasks-calendar-container .fc-event.tasks-calendar-event-external {
-  cursor: default;
-  pointer-events: none;
+  cursor: pointer;
   border: none !important;
+}
+
+.tasks-calendar-external-event-modal .tasks-calendar-external-source-swatch {
+  margin-right: 0;
+}
+
+.tasks-calendar-external-event-modal .task-click-tooltip-icon-small {
+  --icon-size: 18px;
+  display: flex;
+}
+
+.tasks-calendar-external-event-text {
+  white-space: pre-wrap;
+  word-break: break-word;
 }
 
 .tasks-calendar-external-source-swatch {
@@ -454,7 +467,20 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
+}
+
+/* Set by the footer when everything does not fit in one row */
+.tasks-calendar-container .calendar-footer-content.is-stacked {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+.tasks-calendar-container
+  .calendar-footer-content.is-stacked
+  .calendar-source-toggles {
+  order: 3;
+  flex-basis: 100%;
 }
 
 /* Calendar Selector Styling */
@@ -462,12 +488,12 @@
   position: relative;
   display: flex;
   align-items: center;
-  max-width: 300px;
-  width: 100%;
+  flex: 0 0 auto;
+  max-width: min(240px, 50%);
   background-color: var(--background-secondary-alt);
   border: 1px solid var(--background-modifier-border);
   border-radius: 8px;
-  padding: 0 8px;
+  padding: 0 10px 0 12px;
   height: var(--tasks-calendar-control-height);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
   transition: all 0.25s ease;
@@ -487,14 +513,18 @@
 }
 
 .tasks-calendar-container .calendar-selector {
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 0;
+  field-sizing: content;
+  text-overflow: ellipsis;
   background: transparent;
   border: none;
+  box-shadow: none;
+  padding: 0 12px 0 0;
   color: var(--text-normal);
   font-size: 0.95em;
   font-weight: 500;
   height: 100%;
-  width: 100%;
   appearance: none;
   outline: none;
   cursor: pointer;
@@ -520,9 +550,65 @@
   padding: 8px;
 }
 
+/* Source toggles: tasks and each external source, by color */
+.tasks-calendar-container .calendar-source-toggles {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tasks-calendar-container .calendar-source-toggle {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tasks-calendar-control-height);
+  height: var(--tasks-calendar-control-height);
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background-color: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.tasks-calendar-container .calendar-source-toggle:hover {
+  background-color: var(--background-modifier-hover);
+}
+
+.tasks-calendar-container .calendar-source-toggle-dot {
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--source-color);
+  background-color: var(--source-color);
+  transition:
+    background-color 0.15s ease,
+    opacity 0.15s ease;
+}
+
+.tasks-calendar-container
+  .calendar-source-toggle.is-tasks
+  .calendar-source-toggle-dot {
+  border-radius: 3px;
+}
+
+.tasks-calendar-container
+  .calendar-source-toggle.is-hidden
+  .calendar-source-toggle-dot {
+  background-color: transparent;
+  opacity: 0.6;
+}
+
 /* Calendar Actions Styling */
 .tasks-calendar-container .calendar-actions {
   display: flex;
+  flex-shrink: 0;
   gap: 10px;
 }
 
@@ -597,16 +683,16 @@
   }
 
   .tasks-calendar-container .calendar-selector-container {
-    max-width: 60%; /* Allow room for action buttons */
-    min-width: 140px;
     height: var(--tasks-calendar-control-height);
-    flex: 1;
   }
 
   .tasks-calendar-container .calendar-selector {
-    text-overflow: ellipsis;
     font-size: 0.9em;
-    padding-right: 20px; /* Ensure text doesn't overlap with chevron */
+  }
+
+  .tasks-calendar-container .calendar-source-toggle {
+    width: var(--tasks-calendar-control-height-mobile);
+    height: var(--tasks-calendar-control-height-mobile);
   }
 
   .tasks-calendar-container .calendar-actions {
@@ -624,11 +710,6 @@
 
   /* Make sure very small screens still look good */
   @media (max-width: 370px) {
-    .tasks-calendar-container .calendar-selector-container {
-      max-width: 50%;
-      min-width: 110px;
-    }
-
     .tasks-calendar-container .calendar-action-button {
       width: var(--tasks-calendar-control-height-mobile);
       height: var(--tasks-calendar-control-height-mobile);
