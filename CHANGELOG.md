@@ -92,6 +92,10 @@ and this project adheres to
 - The calendar now works when Dataview is loaded after Tasks Calendar or enabled
   later. It used to report that Dataview is not available, and stay without
   tasks and without refreshing, until Obsidian was restarted.
+- Notes with footnotes that do not end with a newline no longer turn blank when
+  scrolled in reading view or in a page preview. The date property
+  post-processor threw an error on such notes, which stopped Obsidian from
+  laying out the rendered note.
 
 ## [0.1.10]
 

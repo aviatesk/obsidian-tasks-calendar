@@ -28,10 +28,13 @@ function getSectionLines(
 ): SectionLines | null {
   const info = ctx.getSectionInfo(el);
   if (!info) return null;
+  const lines = info.text.split('\n');
+  // In a note with footnotes that does not end with a newline, Obsidian
+  // places the footnote sections one line past the last line.
   return {
-    lines: info.text.split('\n'),
+    lines,
     lineStart: info.lineStart,
-    lineEnd: info.lineEnd,
+    lineEnd: Math.min(info.lineEnd, lines.length - 1),
   };
 }
 
