@@ -1,7 +1,7 @@
 {
   "id": "tasks-calendar",
   "name": "Tasks Calendar",
-  "version": "0.1.10",
+  "version": "0.2.0",
   "minAppVersion": "1.11.4",
   "description": "Visualize tasks on an interactive calendar powered by FullCalendar and Dataview.",
   "author": "Shuhei Kadowaki",
