@@ -81,6 +81,11 @@ and this project adheres to
 
 ### Fixed
 
+- Settings changed on another device and synced, e.g. by Obsidian Sync, now take
+  effect in an open calendar right away. The plugin used to keep the settings it
+  read at startup, and its next save overwrote the synced ones. The view type
+  changes only when the active calendar does, so that a view chosen on another
+  device does not replace the one on this device.
 - Editing the text of a multi-line task from the task tooltip no longer fails
   with a "Cannot safely update" error.
 - Tasks inside blockquotes and callouts can now be updated from the calendar.

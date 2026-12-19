@@ -87,6 +87,11 @@ export default class TasksCalendarPlugin extends Plugin {
     this.logger.log('Unloading plugin');
   }
 
+  async onExternalSettingsChange() {
+    this.logger.log('Settings changed on disk, reloading');
+    await this.configManager.reload();
+  }
+
   private async activateView() {
     const { workspace } = this.app;
     const leaves = workspace.getLeavesOfType(VIEW_TYPE);

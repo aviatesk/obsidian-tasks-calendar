@@ -116,6 +116,10 @@ export class TasksCalendarItemView extends ItemView {
     this.footerEl = container.createDiv('calendar-footer-container');
     this.renderFooter();
 
+    this.register(
+      this.plugin.configManager.onReload(() => this.applyReloadedSettings())
+    );
+
     // Delay calendar initialization to ensure container is properly sized
     setTimeout(() => {
       this.settings = this.plugin.configManager.getCalendarSettings();
@@ -930,6 +934,23 @@ export class TasksCalendarItemView extends ItemView {
 
     this.resizeObserver.observe(calendarEl);
     this.resizeObserver.observe(this.containerEl);
+  }
+
+  /**
+   * Shows settings that changed on disk, e.g. on another device. The view
+   * type changes only with the active calendar, as when switching calendars
+   * here, so that a view chosen on another device does not replace this one.
+   */
+  private applyReloadedSettings() {
+    const previousId = this.settings.id;
+    this.settings = this.plugin.configManager.getCalendarSettings();
+    if (this.calendar) {
+      if (this.settings.id !== previousId) {
+        this.calendar.changeView(this.settings.viewType);
+      }
+      this.calendar.refetchEvents();
+    }
+    this.renderFooter();
   }
 
   private togglePeriodScroller(titleEl: HTMLElement) {

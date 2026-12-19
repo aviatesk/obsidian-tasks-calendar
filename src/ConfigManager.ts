@@ -23,14 +23,18 @@ type UntypedListener = ConfigChangeListener<never>;
 export class ConfigManager {
   private readonly logger: Logger = createLogger('ConfigManager');
   private settings: PluginSettings;
+  private loadData: () => Promise<unknown>;
   private saveCallback: (settings: PluginSettings) => Promise<void>;
   private changeListeners: Map<string, Set<UntypedListener>> = new Map();
+  private reloadListeners: Set<() => void> = new Set();
 
   private constructor(
     initialSettings: PluginSettings,
+    loadData: () => Promise<unknown>,
     saveCallback: (settings: PluginSettings) => Promise<void>
   ) {
     this.settings = { ...initialSettings };
+    this.loadData = loadData;
     this.saveCallback = saveCallback;
   }
 
@@ -49,7 +53,41 @@ export class ConfigManager {
       };
       await saveData(dataToSave);
     };
-    return new ConfigManager(settings, saveCallback);
+    return new ConfigManager(settings, loadData, saveCallback);
+  }
+
+  /**
+   * Reads the settings again after `data.json` changed on disk, e.g. through
+   * Obsidian Sync, and notifies the listeners of the keys that changed, then
+   * the reload listeners.
+   */
+  async reload(): Promise<void> {
+    const loaded = ConfigManager.migrateSettings(await this.loadData());
+    let changed = false;
+    for (const key of Object.keys(loaded) as (keyof PluginSettings)[]) {
+      const oldValue = this.settings[key];
+      const value = loaded[key];
+      if (JSON.stringify(value) === JSON.stringify(oldValue)) continue;
+      (this.settings as unknown as Record<string, unknown>)[key] = value;
+      this.notifyListeners(key, value, oldValue);
+      changed = true;
+    }
+    if (!changed) return;
+    for (const listener of this.reloadListeners) {
+      try {
+        listener();
+      } catch (err) {
+        this.logger.error(`Error in config reload listener: ${err}`);
+      }
+    }
+  }
+
+  /** Listens for settings read again by `reload`, not for local changes. */
+  onReload(listener: () => void): () => void {
+    this.reloadListeners.add(listener);
+    return () => {
+      this.reloadListeners.delete(listener);
+    };
   }
 
   private static isLogLevel(value: unknown): value is LogLevel {
