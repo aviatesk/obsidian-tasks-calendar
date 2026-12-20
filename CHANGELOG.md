@@ -37,6 +37,11 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Changed
+
+- Past events of external calendar sources are shown at half their source's
+  opacity, keeping their color, so that they recede as completed tasks do.
+
 ## [0.2.0]
 
 ### Added

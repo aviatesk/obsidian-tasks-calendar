@@ -45,6 +45,7 @@ import { createLogger } from './logging';
 
 const REINDEX_WAIT_MS = 5000;
 const FEED_CHECK_INTERVAL_MS = 60 * 1000;
+const PAST_EXTERNAL_EVENT_OPACITY = 0.5;
 
 const VIEW_OPTIONS = [
   { name: 'Month', value: 'dayGridMonth' },
@@ -190,7 +191,8 @@ export class TasksCalendarItemView extends ItemView {
       eventDidMount: info => {
         const opacity = info.event.extendedProps.opacity as number | undefined;
         if (opacity !== undefined) {
-          info.el.style.opacity = String(opacity);
+          const factor = info.isPast ? PAST_EXTERNAL_EVENT_OPACITY : 1;
+          info.el.style.opacity = String(opacity * factor);
         }
       },
       eventDrop: info => {

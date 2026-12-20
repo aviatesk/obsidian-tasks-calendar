@@ -211,9 +211,10 @@ You can install Tasks Calendar either via
   vault or from ICS URLs onto the calendar. Open a calendar's settings modal and
   scroll to the "External calendar sources" section. Add an `.ics` file path
   from your vault, or an ICS URL, choose a color and opacity, and the events
-  will appear as read-only overlays. Click an event to see its date and time,
-  location, and description. The calendar automatically refreshes when a
-  configured ICS file changes.
+  will appear as read-only overlays. Past events are shown at half that opacity,
+  in the same color. Click an event to see its date and time, location, and
+  description. The calendar automatically refreshes when a configured ICS file
+  changes.
 
   The footer then shows a colored toggle for the calendar's tasks and for each
   source next to the calendar selector. Click one to hide or show its events;
