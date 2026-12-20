@@ -175,7 +175,6 @@ export class CalendarFooter {
     });
     button.addEventListener('click', () => {
       this.callbacks.onSettingsChange(opts.toggled());
-      this.render();
     });
   }
 

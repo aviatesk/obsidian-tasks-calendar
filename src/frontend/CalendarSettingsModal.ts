@@ -253,6 +253,7 @@ export class CalendarSettingsModal extends Modal {
     }
 
     prependColorInput(sourceSetting, source.color, color => {
+      swatch.style.backgroundColor = color;
       this.updateExternalSource(name, { color });
     });
 
@@ -260,8 +261,8 @@ export class CalendarSettingsModal extends Modal {
       slider
         .setLimits(0.1, 1.0, 0.1)
         .setValue(source.opacity)
-        .setDynamicTooltip()
         .onChange(value => {
+          swatch.style.opacity = String(value);
           this.updateExternalSource(name, { opacity: value });
         })
     );

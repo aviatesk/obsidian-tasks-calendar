@@ -1055,6 +1055,8 @@ export class TasksCalendarItemView extends ItemView {
         this.settings = settings;
         void this.plugin.configManager.saveCalendarSettings(settings);
 
+        // The footer shows the sources' colors and the calendar's name.
+        this.renderFooter();
         if (this.calendar) {
           this.calendar.refetchEvents();
         }

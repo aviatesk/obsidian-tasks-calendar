@@ -42,6 +42,14 @@ and this project adheres to
 - Past events of external calendar sources are shown at half their source's
   opacity, keeping their color, so that they recede as completed tasks do.
 
+### Fixed
+
+- The footer follows changes made in the calendar settings: a new external
+  source gets its toggle, and a changed color or calendar name shows at once
+  instead of after switching calendars or reopening the view.
+- In the calendar settings, the swatch next to an external source follows its
+  color and opacity as they are changed.
+
 ## [0.2.0]
 
 ### Added
