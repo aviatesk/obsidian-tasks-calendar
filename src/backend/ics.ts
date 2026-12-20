@@ -145,7 +145,7 @@ function buildEvent(
     end,
     allDay,
     backgroundColor: source.color,
-    textColor: 'var(--text-on-accent)',
+    textColor: textColorOn(source.color),
     // A timed event within one day would otherwise be a dot event, which
     // ignores the background color and takes the tasks' accent color.
     display: 'block',
@@ -160,4 +160,32 @@ function buildEvent(
       sourceLabel: externalSourceLabel(source),
     },
   };
+}
+
+/**
+ * Below this contrast with white, event titles on a light color such as
+ * yellow are hard to read. Mid tones such as the default blue read better
+ * with white than their contrast suggests, so white is kept above it.
+ */
+const MIN_CONTRAST_WITH_WHITE = 3;
+
+/** Black on light colors, the theme's text on accent (white) otherwise. */
+function textColorOn(color: string): string {
+  const luminance = relativeLuminance(color);
+  if (luminance === null) return 'var(--text-on-accent)';
+  const contrastWithWhite = 1.05 / (luminance + 0.05);
+  return contrastWithWhite < MIN_CONTRAST_WITH_WHITE
+    ? 'black'
+    : 'var(--text-on-accent)';
+}
+
+/** The WCAG relative luminance of a `#rrggbb` color. */
+function relativeLuminance(color: string): number | null {
+  const hex = /^#([0-9a-f]{6})$/i.exec(color)?.[1];
+  if (!hex) return null;
+  const [r, g, b] = [0, 2, 4].map(i => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }

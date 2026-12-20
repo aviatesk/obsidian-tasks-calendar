@@ -41,6 +41,8 @@ and this project adheres to
 
 - Past events of external calendar sources are shown at half their source's
   opacity, keeping their color, so that they recede as completed tasks do.
+- Titles of external events on light colors, such as yellow, are black instead
+  of white, where white would be hard to read.
 
 ### Fixed
 
