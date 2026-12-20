@@ -536,7 +536,18 @@
   gap: 12px;
 }
 
-/* Set by the footer when everything does not fit in one row */
+/* Set by the footer when everything fits in one row only if compacted */
+.tasks-calendar-container .calendar-footer-content.is-compact {
+  gap: 6px;
+}
+
+.tasks-calendar-container
+  .calendar-footer-content.is-compact
+  .calendar-selector-icon {
+  display: none;
+}
+
+/* Set by the footer when everything does not fit in one row even compacted */
 .tasks-calendar-container .calendar-footer-content.is-stacked {
   flex-wrap: wrap;
   row-gap: 4px;

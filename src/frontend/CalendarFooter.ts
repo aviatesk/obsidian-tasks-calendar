@@ -59,8 +59,9 @@ export class CalendarFooter {
   }
 
   /**
-   * Gives the source toggles a row of their own when the selector, the
-   * toggles and the actions do not fit in one, as in a sidebar.
+   * Keeps the selector, the source toggles and the actions in one row,
+   * compacted if needed, as on a phone. Gives the toggles a row of their own
+   * when even the compact row does not fit, as in a sidebar.
    */
   private updateLayout(): void {
     const contentEl = this.containerEl.querySelector<HTMLElement>(
@@ -71,6 +72,18 @@ export class CalendarFooter {
     );
     if (!contentEl || !togglesEl || contentEl.clientWidth === 0) return;
 
+    contentEl.removeClass('is-compact', 'is-stacked');
+    if (this.fitsInOneRow(contentEl, togglesEl)) return;
+    contentEl.addClass('is-compact');
+    if (this.fitsInOneRow(contentEl, togglesEl)) return;
+    contentEl.removeClass('is-compact');
+    contentEl.addClass('is-stacked');
+  }
+
+  private fitsInOneRow(
+    contentEl: HTMLElement,
+    togglesEl: HTMLElement
+  ): boolean {
     const gap = (el: HTMLElement) =>
       parseFloat(getComputedStyle(el).columnGap) || 0;
     const widthOf = (els: HTMLElement[], gapWidth: number) =>
@@ -84,7 +97,7 @@ export class CalendarFooter {
       widthOf(others, 0) +
       widthOf(toggles, gap(togglesEl)) +
       gap(contentEl) * others.length;
-    contentEl.toggleClass('is-stacked', rowWidth > contentEl.clientWidth);
+    return rowWidth <= contentEl.clientWidth;
   }
 
   private buildSelector(parentEl: HTMLElement): void {
