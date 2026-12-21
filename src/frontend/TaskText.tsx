@@ -1,8 +1,8 @@
 import React, { useEffect, useRef } from 'react';
-import { type App, Component, Keymap, MarkdownRenderer } from 'obsidian';
+import { type App, Component, MarkdownRenderer } from 'obsidian';
 import { displayText } from '../backend/display-text';
-import { HOVER_LINK_SOURCE } from '../TasksCalendarSettings';
 import { createLogger } from '../logging';
+import { openClickedLink, previewHoveredLink } from './renderedLinks';
 
 const logger = createLogger('TaskText');
 
@@ -59,37 +59,9 @@ export const TaskText: React.FC<TaskTextProps> = ({
   }, [app, markdown, sourcePath]);
 
   const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
-    const link = (event.target as HTMLElement).closest('a');
-    if (!link) return;
-
-    event.stopPropagation();
-    if (!link.classList.contains('internal-link')) return;
-
-    event.preventDefault();
-    const linktext = link.getAttribute('data-href');
-    if (!linktext) return;
-
-    void app.workspace.openLinkText(
-      linktext,
-      sourcePath,
-      Keymap.isModEvent(event.nativeEvent)
-    );
-    onOpenLink();
-  };
-
-  const handleMouseOver = (event: React.MouseEvent<HTMLDivElement>) => {
-    const link = (event.target as HTMLElement).closest('a.internal-link');
-    const linktext = link?.getAttribute('data-href');
-    if (!link || !linktext) return;
-
-    app.workspace.trigger('hover-link', {
-      event: event.nativeEvent,
-      source: HOVER_LINK_SOURCE,
-      hoverParent: { hoverPopover: null },
-      targetEl: link,
-      linktext,
-      sourcePath,
-    });
+    if (openClickedLink(app, event, sourcePath, onOpenLink)) {
+      event.stopPropagation();
+    }
   };
 
   return (
@@ -97,7 +69,7 @@ export const TaskText: React.FC<TaskTextProps> = ({
       ref={containerRef}
       className="task-click-tooltip-main-text-markdown markdown-rendered"
       onClick={handleClick}
-      onMouseOver={handleMouseOver}
+      onMouseOver={event => previewHoveredLink(app, event, sourcePath)}
     />
   );
 };

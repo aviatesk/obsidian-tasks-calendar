@@ -55,6 +55,8 @@ and this project adheres to
 - The text of a task in its details shows as Markdown, as in the note. Its links
   open their note on a click and show a preview on a hover, while a click
   elsewhere on the text starts editing it as before.
+- Links in the lines below the text of a task in its details also show a preview
+  on a hover.
 
 ### Changed
 

@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { type App, Component, Keymap, MarkdownRenderer } from 'obsidian';
+import { type App, Component, MarkdownRenderer } from 'obsidian';
 import { readTaskBody } from '../backend/task-block';
 import { createLogger } from '../logging';
+import { openClickedLink, previewHoveredLink } from './renderedLinks';
 
 const logger = createLogger('TaskBody');
 
@@ -68,29 +69,14 @@ export const TaskBody: React.FC<TaskBodyProps> = ({
     };
   }, [app, markdown, filePath]);
 
-  const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
-    const link = (event.target as HTMLElement).closest('a.internal-link');
-    if (!link) return;
-
-    event.preventDefault();
-    const linktext = link.getAttribute('data-href');
-    if (!linktext) return;
-
-    void app.workspace.openLinkText(
-      linktext,
-      filePath,
-      Keymap.isModEvent(event.nativeEvent)
-    );
-    onOpenLink();
-  };
-
   if (!markdown) return null;
 
   return (
     <div
       ref={containerRef}
       className="task-click-tooltip-body markdown-rendered"
-      onClick={handleClick}
+      onClick={event => openClickedLink(app, event, filePath, onOpenLink)}
+      onMouseOver={event => previewHoveredLink(app, event, filePath)}
     />
   );
 };
