@@ -36,6 +36,8 @@ export interface ParsedTask {
 const CHECKBOX_PATTERN = /^((?:[ \t]*>)*[ \t]*)([-*+]|\d+\.)\s+\[(.)\]\s*/;
 const PROPERTY_PATTERN = /\[([^[\]:]+)::\s*([^\]]*)\]/g;
 const TAG_PATTERN = /#[\w\p{L}/\-_]+/gu;
+// `#` in links, such as `[[note#heading]]`, does not start a tag
+const LINK_PATTERN = /\[\[[^\]]*\]\]|\[[^\]]*\]\([^)]*\)/g;
 const BLOCK_REFERENCE_PATTERN = /\s*(\^\w+)\s*$/;
 
 function isBlank(text: string): boolean {
@@ -63,12 +65,21 @@ function splitIntoSegments(text: string): TaskSegment[] {
       value: match[2].trim(),
     },
   }));
+  const excluded = [
+    ...properties.map(({ start, segment }) => ({
+      start,
+      end: start + segment.text.length,
+    })),
+    ...[...text.matchAll(LINK_PATTERN)].map(match => ({
+      start: match.index,
+      end: match.index + match[0].length,
+    })),
+  ];
   const tags = [...text.matchAll(TAG_PATTERN)]
     .filter(
       match =>
-        !properties.some(
-          ({ start, segment }) =>
-            match.index >= start && match.index < start + segment.text.length
+        !excluded.some(
+          ({ start, end }) => match.index >= start && match.index < end
         )
     )
     .map(match => ({
@@ -90,6 +101,17 @@ function splitIntoSegments(text: string): TaskSegment[] {
     segments.push({ type: 'text', text: text.slice(position) });
   }
   return segments;
+}
+
+/**
+ * The text of a task without the tags and properties that `parseTask` finds.
+ */
+export function removeTagsAndProperties(text: string): string {
+  return splitIntoSegments(text)
+    .filter(segment => segment.type === 'text')
+    .map(segment => segment.text)
+    .join('')
+    .trim();
 }
 
 function findContentSegment(segments: TaskSegment[]): TextSegment | undefined {
@@ -152,7 +174,7 @@ export function parseTask(taskLine: string): ParsedTask {
 export function hasEmbeddedTags(text: string): boolean {
   // Look for patterns like "text#tag" where a tag isn't separated by space
   const embeddedTagPattern = /[^\s#]#[\w\p{L}/\-_]+/u;
-  return embeddedTagPattern.test(text);
+  return embeddedTagPattern.test(text.replace(LINK_PATTERN, ' '));
 }
 
 /**

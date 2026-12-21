@@ -8,6 +8,7 @@ import {
 } from '../TasksCalendarSettings';
 import { DEFAULT_CALENDAR_SETTINGS } from '../TasksCalendarSettings';
 import { displayText } from './display-text';
+import { removeTagsAndProperties } from './parse';
 import { normalizeTag } from './tag';
 import { parseRecurrence, calculateNextDate } from './recurrence';
 
@@ -179,10 +180,7 @@ function createEvent(
   const [taskText, ...continuationLines] = fullText.split('\n');
   const hasBody =
     !isPage && (continuationLines.length > 0 || source.children?.length > 0);
-  const cleanText = taskText
-    .replace(/#\w+/g, '') // Remove all tags
-    .replace(/\[[\w\s-]+::\s*[^\]]*\]/g, '') // Remove metadata properties [key::value]
-    .trim();
+  const cleanText = removeTagsAndProperties(taskText);
   const filePath = source.path ? source.path : source.file.path;
   const recurrence = isPage
     ? (source.file.frontmatter?.recurrence as string | undefined)

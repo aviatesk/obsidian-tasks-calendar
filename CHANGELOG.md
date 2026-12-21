@@ -84,6 +84,10 @@ and this project adheres to
 - Links in the text of a task show as Obsidian shows them, such as `note` for
   `[[note]]` and `alias` for `[[note|alias]]`, in the calendar, the task's
   details and the date picker, instead of as their Markdown.
+- Titles of tasks leave out tags in Japanese and other scripts, such as `#家計`,
+  and nested tags, such as `#area/work`, which they showed. A `#` in a link,
+  such as `[[note#heading]]`, no longer counts as a tag, so the title keeps it.
+  The text of tasks with either can now be edited in the task's details.
 
 ## [0.2.0]
 
