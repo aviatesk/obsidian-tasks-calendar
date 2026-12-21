@@ -10,6 +10,7 @@ import { SettingTab } from './TasksCalendarSettingsTab';
 import {
   TaskPropertySuggest,
   createBracketInputHandler,
+  moveEditorSuggestFirst,
 } from './editor/TaskPropertySuggest';
 import { createDatePropertyExtension } from './editor/DatePropertyDecoration';
 import { createDatePropertyPostProcessor } from './editor/DatePropertyPostProcessor';
@@ -63,9 +64,12 @@ export default class TasksCalendarPlugin extends Plugin {
       display: 'Tasks Calendar',
     });
 
-    this.registerEditorSuggest(
-      new TaskPropertySuggest(this.app, this.configManager)
+    const taskPropertySuggest = new TaskPropertySuggest(
+      this.app,
+      this.configManager
     );
+    this.registerEditorSuggest(taskPropertySuggest);
+    moveEditorSuggestFirst(this.app, taskPropertySuggest);
     this.registerEditorExtension(createBracketInputHandler());
     this.registerEditorExtension(
       createDatePropertyExtension(this.app, this.configManager)

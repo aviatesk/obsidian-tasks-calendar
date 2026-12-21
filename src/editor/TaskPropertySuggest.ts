@@ -20,8 +20,8 @@ interface TaskPropertySuggestion {
 }
 
 const TASK_LINE_PATTERN = /^\s*- \[.\] /;
-const PROPERTY_NAME_PATTERN = /\[(\w*)$/;
-const RECURRENCE_VALUE_PATTERN = /\[recurrence::\s+(.*)$/;
+const PROPERTY_NAME_PATTERN = /(?<!\[)\[(\w*)$/;
+const RECURRENCE_VALUE_PATTERN = /\[recurrence::\s+([^\]]*)$/;
 
 const RECURRENCE_PATTERNS = [
   'every day',
@@ -57,42 +57,57 @@ export class TaskPropertySuggest extends EditorSuggest<TaskPropertySuggestion> {
     _file: TFile | null
   ): EditorSuggestTriggerInfo | null {
     const line = editor.getLine(cursor.line);
-    if (!TASK_LINE_PATTERN.test(line)) return null;
+    const taskPrefix = line.match(TASK_LINE_PATTERN);
+    if (!taskPrefix || cursor.ch < taskPrefix[0].length) return null;
 
-    const textBeforeCursor = line.slice(0, cursor.ch);
+    const textBeforeCursor = line.slice(taskPrefix[0].length, cursor.ch);
 
     const recurrenceMatch = textBeforeCursor.match(RECURRENCE_VALUE_PATTERN);
     if (recurrenceMatch) {
-      this.triggerKind = 'recurrence-value';
-      return {
-        start: {
-          line: cursor.line,
-          ch: cursor.ch - recurrenceMatch[1].length,
-        },
-        end: cursor,
-        query: recurrenceMatch[1],
-      };
+      return this.triggerIfSuggestions(
+        'recurrence-value',
+        cursor,
+        recurrenceMatch[1]
+      );
     }
 
     const propertyMatch = textBeforeCursor.match(PROPERTY_NAME_PATTERN);
     if (propertyMatch) {
-      this.triggerKind = 'property-name';
-      return {
-        start: { line: cursor.line, ch: cursor.ch - propertyMatch[1].length },
-        end: cursor,
-        query: propertyMatch[1],
-      };
+      return this.triggerIfSuggestions(
+        'property-name',
+        cursor,
+        propertyMatch[1]
+      );
     }
 
     return null;
   }
 
-  getSuggestions(
-    context: EditorSuggestContext
-  ): TaskPropertySuggestion[] | Promise<TaskPropertySuggestion[]> {
-    const query = context.query.toLowerCase();
+  private triggerIfSuggestions(
+    kind: TriggerKind,
+    cursor: EditorPosition,
+    query: string
+  ): EditorSuggestTriggerInfo | null {
+    if (this.findSuggestions(kind, query).length === 0) return null;
+    this.triggerKind = kind;
+    return {
+      start: { line: cursor.line, ch: cursor.ch - query.length },
+      end: cursor,
+      query,
+    };
+  }
 
-    if (this.triggerKind === 'recurrence-value') {
+  getSuggestions(context: EditorSuggestContext): TaskPropertySuggestion[] {
+    return this.findSuggestions(this.triggerKind, context.query);
+  }
+
+  private findSuggestions(
+    kind: TriggerKind,
+    rawQuery: string
+  ): TaskPropertySuggestion[] {
+    const query = rawQuery.toLowerCase();
+
+    if (kind === 'recurrence-value') {
       return RECURRENCE_PATTERNS.filter(p => p.includes(query)).map(p => ({
         display: p,
         replacement: p,
@@ -165,7 +180,24 @@ export function createBracketInputHandler(): Extension {
     view.dispatch({
       changes: { from, to, insert: '[' },
       selection: { anchor: from + 1 },
+      userEvent: 'input.type',
     });
     return true;
   });
+}
+
+interface EditorSuggestManager {
+  suggests: EditorSuggest<unknown>[];
+}
+
+export function moveEditorSuggestFirst(
+  app: App,
+  suggest: EditorSuggest<unknown>
+): void {
+  const manager = (
+    app.workspace as unknown as { editorSuggest?: EditorSuggestManager }
+  ).editorSuggest;
+  if (!manager || !Array.isArray(manager.suggests)) return;
+  manager.suggests.remove(suggest);
+  manager.suggests.unshift(suggest);
 }

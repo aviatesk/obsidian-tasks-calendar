@@ -66,6 +66,11 @@ and this project adheres to
   instead of after switching calendars or reopening the view.
 - In the calendar settings, the swatch next to an external source follows its
   color and opacity as they are changed.
+- The completion of task properties, such as `[due:: …]`, works alongside other
+  completion plugins such as Various Complements, which took the input over and
+  showed nothing. It opens as soon as `[` is typed, also with **Auto pair
+  brackets** off, and leaves `[[` links and the rest of the line to the other
+  completions.
 
 ## [0.2.0]
 
