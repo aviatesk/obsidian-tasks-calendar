@@ -1,13 +1,16 @@
-import { type App, Modal, Platform } from 'obsidian';
+import { type App, Modal, Platform, type Scope } from 'obsidian';
 import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { Calendar } from '@fullcalendar/core';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import interactionPlugin from '@fullcalendar/interaction';
 import { Clock } from 'lucide-react';
 import { FIRST_DAY } from '../TasksCalendarSettings';
+import { PeriodScroller } from './PeriodScroller';
 import { ReactRenderer } from './ReactRoot';
 
 interface DateTimePickerModalProps {
+  app: App;
+  scope: Scope;
   initialStartDate: Date;
   initialEndDate?: Date | null;
   isAllDay: boolean;
@@ -21,6 +24,8 @@ interface DateTimePickerModalProps {
 }
 
 export const DateTimePickerModal: React.FC<DateTimePickerModalProps> = ({
+  app,
+  scope,
   initialStartDate,
   initialEndDate,
   isAllDay: initialIsAllDay,
@@ -446,6 +451,22 @@ export const DateTimePickerModal: React.FC<DateTimePickerModalProps> = ({
       calendar.render();
       calendarInstance.current = calendar;
 
+      let periodScroller: PeriodScroller | null = null;
+      const calendarEl = calendarRef.current;
+      const onTitleClick = (evt: MouseEvent) => {
+        const title = (evt.target as HTMLElement).closest<HTMLElement>(
+          '.fc-toolbar-title'
+        );
+        if (!title) return;
+        if (periodScroller?.isOpen) {
+          periodScroller.close();
+          return;
+        }
+        periodScroller = new PeriodScroller(app, calendar, title, scope);
+        periodScroller.open();
+      };
+      calendarEl.addEventListener('click', onTitleClick);
+
       // Recalculate size and apply highlighting after render
       setTimeout(() => {
         calendar.updateSize();
@@ -453,6 +474,8 @@ export const DateTimePickerModal: React.FC<DateTimePickerModalProps> = ({
       }, 0);
 
       return () => {
+        calendarEl.removeEventListener('click', onTitleClick);
+        periodScroller?.close();
         calendar.destroy();
       };
     }
@@ -898,6 +921,8 @@ export class DateTimePickerNativeModal extends Modal {
     this.renderer = new ReactRenderer(this.contentEl);
     this.renderer.render(
       React.createElement(DateTimePickerModal, {
+        app: this.app,
+        scope: this.scope,
         initialStartDate: this.props.initialStartDate,
         initialEndDate: this.props.initialEndDate,
         isAllDay: this.props.isAllDay,

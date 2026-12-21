@@ -979,7 +979,7 @@ export class TasksCalendarItemView extends ItemView {
       return;
     }
     if (!this.calendar) return;
-    this.periodScroller = new PeriodScroller(this.calendar, titleEl);
+    this.periodScroller = new PeriodScroller(this.app, this.calendar, titleEl);
     this.periodScroller.open();
   }
 

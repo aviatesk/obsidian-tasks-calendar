@@ -329,13 +329,15 @@
 }
 
 /* The title opens the period scroller */
-.tasks-calendar-container .fc-toolbar-title {
+.tasks-calendar-container .fc-toolbar-title,
+.date-time-picker-calendar .fc-toolbar-title {
   cursor: pointer;
   padding: 2px 8px;
   border-radius: var(--radius-s);
 }
 
-.tasks-calendar-container .fc-toolbar-title:hover {
+.tasks-calendar-container .fc-toolbar-title:hover,
+.date-time-picker-calendar .fc-toolbar-title:hover {
   background-color: var(--background-modifier-hover);
 }
 

@@ -48,6 +48,8 @@ and this project adheres to
 - The same goes for the task lists of Dataview queries (`TASK` queries and
   `dv.taskList`), in place of Dataview's own handling of their checkboxes, which
   added the completion date to the last line of a task's body.
+- In the date picker, clicking the month's title opens the list of months, as
+  the calendar's title does, to jump to another month.
 
 ### Changed
 

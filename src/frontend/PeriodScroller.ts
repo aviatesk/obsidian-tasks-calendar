@@ -1,5 +1,6 @@
 import { Calendar } from '@fullcalendar/core';
 import { DateTime } from 'luxon';
+import { type App, Scope } from 'obsidian';
 
 /** The period that one row stands for, following the calendar's view. */
 type Unit = 'month' | 'week' | 'threeDays' | 'day';
@@ -53,15 +54,27 @@ export class PeriodScroller {
   private hi: number;
   private el: HTMLElement | null = null;
   private listEl: HTMLElement | null = null;
+  private readonly scope: Scope;
 
+  /**
+   * `parentScope` gets the keys that the scroller does not take, such as the
+   * scope of the modal that holds the calendar.
+   */
   constructor(
+    private readonly app: App,
     private readonly calendar: Calendar,
-    private readonly anchorEl: HTMLElement
+    private readonly anchorEl: HTMLElement,
+    parentScope: Scope = app.scope
   ) {
     this.unit = unitOf(calendar.view.type);
     this.origin = DateTime.fromJSDate(calendar.view.currentStart);
     this.lo = -BATCH[this.unit];
     this.hi = BATCH[this.unit];
+    this.scope = new Scope(parentScope);
+    this.scope.register([], 'Escape', () => {
+      this.close();
+      return false;
+    });
   }
 
   get isOpen(): boolean {
@@ -80,15 +93,15 @@ export class PeriodScroller {
     this.listEl.addEventListener('scroll', this.onScroll);
     this.listEl.addEventListener('click', this.onClick);
     doc.addEventListener('pointerdown', this.onPointerDown, true);
-    doc.addEventListener('keydown', this.onKeyDown, true);
     this.anchorEl.win.addEventListener('resize', this.close);
+    this.app.keymap.pushScope(this.scope);
   }
 
   close = (): void => {
     if (!this.el) return;
     const doc = this.anchorEl.doc;
+    this.app.keymap.popScope(this.scope);
     doc.removeEventListener('pointerdown', this.onPointerDown, true);
-    doc.removeEventListener('keydown', this.onKeyDown, true);
     this.anchorEl.win.removeEventListener('resize', this.close);
     this.el.remove();
     this.el = null;
@@ -239,13 +252,6 @@ export class PeriodScroller {
     const target = evt.target as Node;
     // The title toggles the scroller itself.
     if (this.el?.contains(target) || this.anchorEl.contains(target)) return;
-    this.close();
-  };
-
-  private onKeyDown = (evt: KeyboardEvent): void => {
-    if (evt.key !== 'Escape') return;
-    evt.preventDefault();
-    evt.stopPropagation();
     this.close();
   };
 }
