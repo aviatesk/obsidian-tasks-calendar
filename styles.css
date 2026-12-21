@@ -100,8 +100,8 @@
 
 .tasks-calendar-container .fc-header-toolbar,
 .date-time-picker-modal .fc-header-toolbar {
-  margin-top: 0.5em !important;
-  margin-bottom: 0.5em !important;
+  margin-top: var(--date-time-picker-spacing, 0.5em) !important;
+  margin-bottom: var(--date-time-picker-spacing, 0.5em) !important;
   .fc-button {
     height: 2em;
   }
@@ -948,8 +948,10 @@
   }
 }
 
-/* DateTimePicker content styling */
+/* DateTimePicker content styling. One spacing above and below the toolbar,
+   and around and between the controls (wider on mobile) */
 .date-time-picker-modal {
+  --date-time-picker-spacing: var(--size-4-2);
   display: flex;
   flex-direction: column;
 }
@@ -1120,13 +1122,13 @@
   color: var(--text-normal);
 }
 
-/* Controls area below calendar */
+/* Controls area below calendar, aligned with the calendar's edges */
 .date-time-picker-controls {
-  padding: 10px 12px;
+  padding: var(--date-time-picker-spacing) 4px;
   border-top: 1px solid var(--background-modifier-border);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--date-time-picker-spacing);
 }
 
 .date-time-picker-control-row {
@@ -1991,6 +1993,16 @@
   padding-top: 28px;
 }
 
+.is-mobile .date-time-picker-modal {
+  --date-time-picker-spacing: var(--size-4-3);
+}
+
+/* Obsidian drops the bottom padding of modals on phones. Keep Cancel and
+   Done as far from the bottom edge as from the sides */
+.is-phone .modal.tasks-calendar-datetime-picker-modal {
+  padding-bottom: var(--size-4-2);
+}
+
 .is-mobile .date-time-picker-calendar .fc-daygrid-day-frame {
   min-height: 0 !important;
 }
@@ -2021,11 +2033,6 @@
   min-width: 20px;
   height: 20px;
   margin: 1px;
-}
-
-.is-mobile .tasks-calendar-datetime-picker-modal .date-time-picker-controls {
-  padding: 6px 10px !important;
-  gap: 4px !important;
 }
 
 /* As compact as on desktop, instead of the height of mobile inputs */
