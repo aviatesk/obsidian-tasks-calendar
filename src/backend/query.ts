@@ -7,6 +7,7 @@ import {
   STATUS_DEFAULT_EVENT_PROPS,
 } from '../TasksCalendarSettings';
 import { DEFAULT_CALENDAR_SETTINGS } from '../TasksCalendarSettings';
+import { displayText } from './display-text';
 import { normalizeTag } from './tag';
 import { parseRecurrence, calculateNextDate } from './recurrence';
 
@@ -14,6 +15,7 @@ export interface ExtendedProps {
   filePath: string;
   line: number;
   taskText: string;
+  cleanText: string;
   status: string;
   priority: number;
   tags: string[];
@@ -189,6 +191,7 @@ function createEvent(
   const extendedProps: ExtendedProps = {
     filePath,
     taskText,
+    cleanText,
     line: source.line,
     status: source.status ?? ' ',
     tags: source.tags,
@@ -204,7 +207,7 @@ function createEvent(
     backgroundColor: eventProps.backgroundColor,
     display: eventProps.display,
     classNames,
-    title: cleanText,
+    title: displayText(cleanText),
     start: startDate.toJSDate(),
     end: endDate?.toJSDate(),
     allDay,

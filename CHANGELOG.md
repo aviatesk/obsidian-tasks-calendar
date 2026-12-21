@@ -81,6 +81,9 @@ and this project adheres to
   completions.
 - On touch screens, a tap on a day in the date picker's **Range** mode sets the
   start or end date, which took a long press.
+- Links in the text of a task show as Obsidian shows them, such as `note` for
+  `[[note]]` and `alias` for `[[note|alias]]`, in the calendar, the task's
+  details and the date picker, instead of as their Markdown.
 
 ## [0.2.0]
 

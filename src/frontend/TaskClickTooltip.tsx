@@ -17,6 +17,7 @@ import {
 import { DateTimePickerNativeModal } from './DateTimePickerModal';
 import { StatusPickerNativeModal } from './StatusPickerDropdown';
 import { TaskBody } from './TaskBody';
+import { displayText } from '../backend/display-text';
 import { formatStatus } from '../backend/status';
 import { getStatusIcon } from './statusIcon';
 import { type App, Modal, Platform } from 'obsidian';
@@ -277,7 +278,7 @@ export const TaskClickTooltip: React.FC<TaskClickTooltipProps> = ({
 
     new DateTimePickerNativeModal(app, {
       configManager,
-      title: currentCleanText || undefined,
+      title: displayText(currentCleanText) || undefined,
       initialStartDate: startDate ? new Date(startDate) : new Date(),
       initialEndDate: endDate ? new Date(endDate) : null,
       isAllDay,
@@ -366,7 +367,7 @@ export const TaskClickTooltip: React.FC<TaskClickTooltipProps> = ({
 
     new DateTimePickerNativeModal(app, {
       configManager,
-      title: currentCleanText || undefined,
+      title: displayText(currentCleanText) || undefined,
       initialStartDate: createdDate,
       initialEndDate: null,
       isAllDay: true,
@@ -626,7 +627,7 @@ export const TaskClickTooltip: React.FC<TaskClickTooltipProps> = ({
           style={onUpdateText ? { cursor: 'pointer' } : undefined}
           title={onUpdateText ? 'Click to edit task text' : undefined}
         >
-          {currentCleanText || taskText}
+          {displayText(currentCleanText) || taskText}
         </div>
         {onUpdateText && (
           <button

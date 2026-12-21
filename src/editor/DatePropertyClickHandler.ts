@@ -2,6 +2,7 @@ import { type App, TFile } from 'obsidian';
 import type { ConfigManager } from '../ConfigManager';
 import { DateTimePickerNativeModal } from '../frontend/DateTimePickerModal';
 import { formatDateForTask, getCurrentDateFormatted } from '../backend/date';
+import { displayText } from '../backend/display-text';
 import {
   type ParsedTask,
   parseTask,
@@ -159,7 +160,7 @@ function openRangeDatePicker(
 
   new DateTimePickerNativeModal(app, {
     configManager,
-    title: parsed.content || undefined,
+    title: displayText(parsed.content) || undefined,
     initialStartDate,
     initialEndDate,
     isAllDay,
@@ -217,7 +218,7 @@ function openSingleDatePicker(
 
   new DateTimePickerNativeModal(app, {
     configManager,
-    title: parsed.content || undefined,
+    title: displayText(parsed.content) || undefined,
     initialStartDate: initialDate,
     initialEndDate: null,
     isAllDay,
