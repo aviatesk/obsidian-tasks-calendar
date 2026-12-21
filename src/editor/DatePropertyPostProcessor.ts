@@ -73,6 +73,7 @@ function attachDataviewHandlers(
   section: SectionLines,
   ctx: MarkdownPostProcessorContext,
   app: App,
+  configManager: ConfigManager,
   datePropertyNames: Set<string>,
   startDateProperty: string,
   endDateProperty: string
@@ -104,6 +105,7 @@ function attachDataviewHandlers(
       event.stopPropagation();
       openDatePropertyPicker({
         app,
+        configManager,
         targetEl: field,
         currentValue: originalValue,
         propertyName: key,
@@ -123,6 +125,7 @@ function attachPlainTextHandlers(
   section: SectionLines,
   ctx: MarkdownPostProcessorContext,
   app: App,
+  configManager: ConfigManager,
   datePropertyNames: Set<string>,
   startDateProperty: string,
   endDateProperty: string
@@ -184,6 +187,7 @@ function attachPlainTextHandlers(
       event.stopPropagation();
       openDatePropertyPicker({
         app,
+        configManager,
         targetEl: span,
         currentValue: value,
         propertyName: key,
@@ -209,6 +213,7 @@ function tryAttach(
   section: SectionLines,
   ctx: MarkdownPostProcessorContext,
   app: App,
+  configManager: ConfigManager,
   datePropertyNames: Set<string>,
   startDateProperty: string,
   endDateProperty: string
@@ -222,6 +227,7 @@ function tryAttach(
       section,
       ctx,
       app,
+      configManager,
       datePropertyNames,
       startDateProperty,
       endDateProperty
@@ -232,6 +238,7 @@ function tryAttach(
     section,
     ctx,
     app,
+    configManager,
     datePropertyNames,
     startDateProperty,
     endDateProperty
@@ -268,6 +275,7 @@ export function createDatePropertyPostProcessor(
         section,
         ctx,
         app,
+        configManager,
         datePropertyNames,
         startDateProperty,
         endDateProperty
@@ -286,6 +294,7 @@ export function createDatePropertyPostProcessor(
         section,
         ctx,
         app,
+        configManager,
         datePropertyNames,
         startDateProperty,
         endDateProperty

@@ -21,10 +21,12 @@ import { formatStatus } from '../backend/status';
 import { getStatusIcon } from './statusIcon';
 import { type App, Modal, Platform } from 'obsidian';
 import { DEFAULT_CALENDAR_SETTINGS } from '../TasksCalendarSettings';
+import type { ConfigManager } from '../ConfigManager';
 import { createLogger } from '../logging';
 
 export interface TaskClickTooltipProps {
   app: App;
+  configManager: ConfigManager;
   taskText: string;
   cleanText?: string;
   filePath: string;
@@ -72,6 +74,7 @@ export interface TaskClickTooltipProps {
 
 export const TaskClickTooltip: React.FC<TaskClickTooltipProps> = ({
   app,
+  configManager,
   taskText,
   cleanText,
   filePath,
@@ -273,6 +276,7 @@ export const TaskClickTooltip: React.FC<TaskClickTooltipProps> = ({
     if (!onUpdateDates && !isCreateMode) return;
 
     new DateTimePickerNativeModal(app, {
+      configManager,
       title: currentCleanText || undefined,
       initialStartDate: startDate ? new Date(startDate) : new Date(),
       initialEndDate: endDate ? new Date(endDate) : null,
@@ -361,6 +365,7 @@ export const TaskClickTooltip: React.FC<TaskClickTooltipProps> = ({
     if (isNaN(createdDate.getTime())) return;
 
     new DateTimePickerNativeModal(app, {
+      configManager,
       title: currentCleanText || undefined,
       initialStartDate: createdDate,
       initialEndDate: null,

@@ -997,6 +997,71 @@
   display: none;
 }
 
+/* Dots for the tasks of each day, darker for more tasks */
+.date-time-picker-day-stats {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 5px;
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+  pointer-events: none;
+}
+
+.date-time-picker-calendar .fc-day-other .date-time-picker-day-stats {
+  opacity: 0.4;
+}
+
+.date-time-picker-day-stat {
+  display: inline-block;
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.date-time-picker-day-stat.is-incomplete {
+  background-color: var(--color-accent);
+}
+
+.date-time-picker-day-stat.is-completed {
+  background-color: var(--color-green);
+}
+
+.date-time-picker-day-stat.is-other {
+  background-color: var(--color-orange);
+}
+
+.date-time-picker-day-stats .date-time-picker-day-stat[data-level='1'] {
+  opacity: 0.4;
+}
+
+.date-time-picker-day-stats .date-time-picker-day-stat[data-level='2'] {
+  opacity: 0.7;
+}
+
+.date-time-picker-day-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+}
+
+.date-time-picker-day-summary-date {
+  font-weight: var(--font-semibold);
+  color: var(--text-normal);
+}
+
+.date-time-picker-day-summary-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
 .date-time-picker-calendar .fc-daygrid-day-frame {
   min-height: auto;
   height: 100%;

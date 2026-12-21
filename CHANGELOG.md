@@ -50,6 +50,9 @@ and this project adheres to
   added the completion date to the last line of a task's body.
 - In the date picker, clicking the month's title opens the list of months, as
   the calendar's title does, to jump to another month.
+- The date picker marks each day with dots for its incomplete, completed and
+  other tasks of the active calendar, darker for more tasks, and shows the
+  counts of the day last clicked below the calendar.
 
 ### Changed
 

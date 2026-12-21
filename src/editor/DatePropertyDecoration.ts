@@ -101,6 +101,7 @@ export function createDatePropertyExtension(
           const calSettings = configManager.getCalendarSettings();
           openDatePropertyPicker({
             app,
+            configManager,
             targetEl: clickable as HTMLElement,
             currentValue: propertyValue,
             propertyName,

@@ -5,12 +5,20 @@ import dayGridPlugin from '@fullcalendar/daygrid';
 import interactionPlugin from '@fullcalendar/interaction';
 import { Clock } from 'lucide-react';
 import { FIRST_DAY } from '../TasksCalendarSettings';
+import type { ConfigManager } from '../ConfigManager';
+import {
+  type DayTaskCountMap,
+  TASK_CATEGORIES,
+  collectDayTaskCounts,
+  dayKey,
+} from '../backend/day-stats';
 import { PeriodScroller } from './PeriodScroller';
 import { ReactRenderer } from './ReactRoot';
 
 interface DateTimePickerModalProps {
   app: App;
   scope: Scope;
+  configManager: ConfigManager;
   initialStartDate: Date;
   initialEndDate?: Date | null;
   isAllDay: boolean;
@@ -26,6 +34,7 @@ interface DateTimePickerModalProps {
 export const DateTimePickerModal: React.FC<DateTimePickerModalProps> = ({
   app,
   scope,
+  configManager,
   initialStartDate,
   initialEndDate,
   isAllDay: initialIsAllDay,
@@ -48,6 +57,13 @@ export const DateTimePickerModal: React.FC<DateTimePickerModalProps> = ({
     }
     return null;
   });
+
+  const [dayTaskCounts] = useState<DayTaskCountMap | null>(() =>
+    collectDayTaskCounts(app, configManager)
+  );
+  const [statsDate, setStatsDate] = useState<Date>(
+    () => new Date(initialStartDate)
+  );
 
   const [isAllDay, setIsAllDay] = useState<boolean>(initialIsAllDay);
   const [isRange, setIsRange] = useState<boolean>(!!initialEndDate);
@@ -308,6 +324,28 @@ export const DateTimePickerModal: React.FC<DateTimePickerModalProps> = ({
     }
   }, []);
 
+  const renderDayStats = useCallback(() => {
+    if (!calendarRef.current || !dayTaskCounts) return;
+    const cells = calendarRef.current.querySelectorAll<HTMLElement>(
+      '.fc-daygrid-day[data-date]'
+    );
+    cells.forEach(cell => {
+      cell.querySelector('.date-time-picker-day-stats')?.remove();
+      const counts = dayTaskCounts.get(cell.dataset.date ?? '');
+      const frame = cell.querySelector<HTMLElement>('.fc-daygrid-day-frame');
+      if (!counts || !frame) return;
+      const statsEl = frame.createDiv({ cls: 'date-time-picker-day-stats' });
+      for (const category of TASK_CATEGORIES) {
+        const count = counts[category];
+        if (!count) continue;
+        statsEl.createSpan({
+          cls: `date-time-picker-day-stat is-${category}`,
+          attr: { 'data-level': String(Math.min(count, 3)) },
+        });
+      }
+    });
+  }, [dayTaskCounts]);
+
   // Initialize calendar
   useEffect(() => {
     if (calendarRef.current) {
@@ -391,6 +429,7 @@ export const DateTimePickerModal: React.FC<DateTimePickerModalProps> = ({
           clickedDate.setMinutes(startDate.getMinutes());
 
           handleDateChange(clickedDate, null);
+          setStatsDate(new Date(info.date));
 
           updateSelectedDateHighlight();
         },
@@ -435,6 +474,7 @@ export const DateTimePickerModal: React.FC<DateTimePickerModalProps> = ({
             handleDateChange(newStartDate, null);
           }
 
+          setStatsDate(new Date(info.start));
           calendar.unselect();
           updateSelectedDateHighlight();
         },
@@ -443,6 +483,7 @@ export const DateTimePickerModal: React.FC<DateTimePickerModalProps> = ({
           setTimeout(() => {
             calendar.updateSize();
             updateSelectedDateHighlight();
+            renderDayStats();
           }, 0);
         },
         dayHeaderFormat: { weekday: 'narrow' },
@@ -471,6 +512,7 @@ export const DateTimePickerModal: React.FC<DateTimePickerModalProps> = ({
       setTimeout(() => {
         calendar.updateSize();
         updateSelectedDateHighlight();
+        renderDayStats();
       }, 0);
 
       return () => {
@@ -820,8 +862,36 @@ export const DateTimePickerModal: React.FC<DateTimePickerModalProps> = ({
     );
   };
 
+  const renderDaySummary = () => {
+    if (!dayTaskCounts) return null;
+    const counts = dayTaskCounts.get(dayKey(statsDate));
+    const items = TASK_CATEGORIES.filter(category => counts?.[category]);
+    return (
+      <div className="date-time-picker-day-summary">
+        <span className="date-time-picker-day-summary-date">
+          {statsDate.toLocaleDateString(undefined, {
+            weekday: 'short',
+            month: 'short',
+            day: 'numeric',
+          })}
+        </span>
+        {items.length === 0 ? (
+          <span className="date-time-picker-day-summary-item">No tasks</span>
+        ) : (
+          items.map(category => (
+            <span key={category} className="date-time-picker-day-summary-item">
+              <span className={`date-time-picker-day-stat is-${category}`} />
+              {counts?.[category]} {category}
+            </span>
+          ))
+        )}
+      </div>
+    );
+  };
+
   const renderControls = () => (
     <div className="date-time-picker-controls">
+      {renderDaySummary()}
       <div className="date-time-picker-control-row">
         <div className="date-time-picker-segment">
           <button
@@ -894,6 +964,7 @@ export const DateTimePickerModal: React.FC<DateTimePickerModalProps> = ({
 };
 
 interface DateTimePickerNativeModalProps {
+  configManager: ConfigManager;
   title?: string;
   initialStartDate: Date;
   initialEndDate?: Date | null;
@@ -923,6 +994,7 @@ export class DateTimePickerNativeModal extends Modal {
       React.createElement(DateTimePickerModal, {
         app: this.app,
         scope: this.scope,
+        configManager: this.props.configManager,
         initialStartDate: this.props.initialStartDate,
         initialEndDate: this.props.initialEndDate,
         isAllDay: this.props.isAllDay,

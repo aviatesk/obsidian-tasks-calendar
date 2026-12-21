@@ -1,4 +1,5 @@
 import { type App, TFile } from 'obsidian';
+import type { ConfigManager } from '../ConfigManager';
 import { DateTimePickerNativeModal } from '../frontend/DateTimePickerModal';
 import { formatDateForTask, getCurrentDateFormatted } from '../backend/date';
 import {
@@ -37,6 +38,7 @@ function isRangeProperty(
 
 export function openDatePropertyPicker(params: {
   app: App;
+  configManager: ConfigManager;
   targetEl: HTMLElement;
   currentValue: string;
   propertyName: string;
@@ -47,6 +49,7 @@ export function openDatePropertyPicker(params: {
 }): void {
   const {
     app,
+    configManager,
     currentValue,
     propertyName,
     filePath,
@@ -81,6 +84,7 @@ export function openDatePropertyPicker(params: {
     if (rangeMode) {
       openRangeDatePicker(
         app,
+        configManager,
         location,
         parsed,
         currentValue,
@@ -88,7 +92,14 @@ export function openDatePropertyPicker(params: {
         endDateProperty
       );
     } else {
-      openSingleDatePicker(app, location, parsed, currentValue, propertyName);
+      openSingleDatePicker(
+        app,
+        configManager,
+        location,
+        parsed,
+        currentValue,
+        propertyName
+      );
     }
   });
 }
@@ -99,6 +110,7 @@ export function openDatePropertyPicker(params: {
  */
 export function openTaskDatePicker(
   app: App,
+  configManager: ConfigManager,
   location: TaskLocation,
   startDateProperty: string,
   endDateProperty: string
@@ -112,6 +124,7 @@ export function openTaskDatePicker(
     getCurrentDateFormatted(false);
   openRangeDatePicker(
     app,
+    configManager,
     location,
     parsed,
     currentValue,
@@ -122,6 +135,7 @@ export function openTaskDatePicker(
 
 function openRangeDatePicker(
   app: App,
+  configManager: ConfigManager,
   location: TaskLocation,
   parsed: ParsedTask,
   currentValue: string,
@@ -144,6 +158,7 @@ function openRangeDatePicker(
   const initialEndDate = hasRange ? endDate : null;
 
   new DateTimePickerNativeModal(app, {
+    configManager,
     title: parsed.content || undefined,
     initialStartDate,
     initialEndDate,
@@ -189,6 +204,7 @@ function openRangeDatePicker(
 
 function openSingleDatePicker(
   app: App,
+  configManager: ConfigManager,
   location: TaskLocation,
   parsed: ParsedTask,
   currentValue: string,
@@ -200,6 +216,7 @@ function openSingleDatePicker(
   );
 
   new DateTimePickerNativeModal(app, {
+    configManager,
     title: parsed.content || undefined,
     initialStartDate: initialDate,
     initialEndDate: null,

@@ -175,7 +175,13 @@ export function showTaskMenu(
       .setTitle(startValue || dueValue ? 'Edit date' : 'Set date')
       .setIcon('calendar-clock')
       .onClick(() =>
-        openTaskDatePicker(host.app, location, startDateProperty, dateProperty)
+        openTaskDatePicker(
+          host.app,
+          host.configManager,
+          location,
+          startDateProperty,
+          dateProperty
+        )
       )
   );
   const shownDate = parseDateValue(startValue ?? dueValue ?? '');

@@ -20,14 +20,7 @@ import { createTaskCheckboxPostProcessor } from './editor/TaskCheckboxPostProces
 import { registerDataviewTaskCheckboxes } from './editor/DataviewTaskCheckbox';
 import { createLogger, setLogLevel } from './logging';
 import { ConfigManager } from './ConfigManager';
-
-function getDataviewApi(app: Plugin['app']): DataviewApi | undefined {
-  const plugins = (app as unknown as Record<string, unknown>).plugins as
-    Record<string, unknown> | undefined;
-  const inner = plugins?.plugins as
-    Record<string, { api?: DataviewApi }> | undefined;
-  return inner?.dataview?.api;
-}
+import { getDataviewApi } from './backend/dataview';
 
 export default class TasksCalendarPlugin extends Plugin {
   private readonly logger = createLogger('Plugin');

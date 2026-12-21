@@ -427,6 +427,7 @@ export class TasksCalendarItemView extends ItemView {
     let expectedTaskText: string = props.event?.extendedProps.taskText ?? '';
 
     this.activeTooltipModal = new TaskTooltipModal(this.app, {
+      configManager: this.plugin.configManager,
       taskText: props.taskText || 'Task details not available',
       cleanText: props.cleanText,
       filePath,
@@ -1106,6 +1107,7 @@ export class TasksCalendarItemView extends ItemView {
     const defaultPath = availableDestinations[0];
 
     this.activeTooltipModal = new TaskTooltipModal(this.app, {
+      configManager: this.plugin.configManager,
       taskText: '',
       cleanText: '',
       filePath: defaultPath,
