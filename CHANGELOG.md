@@ -45,17 +45,16 @@ and this project adheres to
   Right-clicking the checkbox shows a menu with every status, editing the dates,
   showing the task's date in the calendar, and deleting the task. The new
   setting **Handle task checkboxes in notes**, on by default, turns this off.
-- The same goes for the task lists of Dataview queries (`TASK` queries and
-  `dv.taskList`), in place of Dataview's own handling of their checkboxes, which
-  added the completion date to the last line of a task's body.
+- The same goes for the task lists of Dataview query views (`TASK` queries and
+  `dv.taskList`).
 - In the date picker, clicking the month's title opens the list of months, as
   the calendar's title does, to jump to another month.
 - The date picker marks each day with dots for its incomplete, completed and
   other tasks of the active calendar, darker for more tasks, and shows the
   counts of the day last clicked below the calendar.
 - The text of a task in its details shows as Markdown, as in the note. Its links
-  open their note on a click and show a preview on a hover with Cmd or Ctrl,
-  while a click elsewhere on the text starts editing it as before.
+  open their note on a click and show a preview on a hover, while a click
+  elsewhere on the text starts editing it as before.
 
 ### Changed
 
@@ -73,15 +72,12 @@ and this project adheres to
 ### Fixed
 
 - The footer follows changes made in the calendar settings: a new external
-  source gets its toggle, and a changed color or calendar name shows at once
-  instead of after switching calendars or reopening the view.
-- In the calendar settings, the swatch next to an external source follows its
-  color and opacity as they are changed.
+  source gets its toggle, and a changed color or calendar name shows at once.
 - The completion of task properties, such as `[due:: …]`, works alongside other
-  completion plugins such as Various Complements, which took the input over and
-  showed nothing. It opens as soon as `[` is typed, also with **Auto pair
-  brackets** off, and leaves `[[` links and the rest of the line to the other
-  completions.
+  completion plugins such as
+  [Various Complements](https://github.com/tadashi-aikawa/obsidian-various-complements-plugin).
+  It opens as soon as `[` is typed, also with **Auto pair brackets** off, and
+  leaves `[[` links and the rest of the line to the other completions.
 - On touch screens, a tap on a day in the date picker's **Range** mode sets the
   start or end date, which took a long press.
 - Links in the text of a task show as Obsidian shows them, such as `note` for
