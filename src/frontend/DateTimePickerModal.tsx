@@ -3,7 +3,7 @@ import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { Calendar } from '@fullcalendar/core';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import interactionPlugin from '@fullcalendar/interaction';
-import { Clock } from 'lucide-react';
+import { CalendarDays, Clock } from 'lucide-react';
 import { FIRST_DAY } from '../TasksCalendarSettings';
 import type { ConfigManager } from '../ConfigManager';
 import {
@@ -770,17 +770,12 @@ export const DateTimePickerModal: React.FC<DateTimePickerModalProps> = ({
     onDone(resultStartDate, resultEndDate, isAllDay, needsMultiDayConversion);
   }, [createResultDates, isAllDay, onDone]);
 
-  const renderTimeInputs = (which: 'start' | 'end') => {
+  const renderTimeFields = (which: 'start' | 'end') => {
     const isEnd = which === 'end';
-    const label = isEnd ? 'End' : isRange ? 'Start' : undefined;
 
     if (isMobile) {
       return (
-        <div className="date-time-picker-time">
-          {label && (
-            <span className="date-time-picker-time-label">{label}</span>
-          )}
-          <Clock size={18} className="date-time-picker-time-icon" />
+        <div className="date-time-picker-time-fields">
           <div className="time-input-with-controls">
             <select
               value={isEnd ? endHours : hours}
@@ -823,9 +818,7 @@ export const DateTimePickerModal: React.FC<DateTimePickerModalProps> = ({
     }
 
     return (
-      <div className="date-time-picker-time">
-        {label && <span className="date-time-picker-time-label">{label}</span>}
-        <Clock size={18} className="date-time-picker-time-icon" />
+      <div className="date-time-picker-time-fields">
         <div className="time-input-with-controls">
           <input
             type="text"
@@ -884,6 +877,39 @@ export const DateTimePickerModal: React.FC<DateTimePickerModalProps> = ({
     );
   };
 
+  // The row of dates stays while the end date is being picked, showing the
+  // start date in its place, so that the layout does not move. The times
+  // sit below the dates they belong to, and stay hidden in the grid for all-day
+  // ranges so that the dates keep their places.
+  const renderRange = () => (
+    <div className={`date-time-picker-range${isAllDay ? ' is-all-day' : ''}`}>
+      <CalendarDays size={18} className="date-time-picker-date-icon" />
+      <span className="date-time-picker-range-date">
+        {startDate.toLocaleDateString()}
+      </span>
+      <span className="date-time-picker-range-separator">–</span>
+      <span
+        className={`date-time-picker-range-date${endDate ? '' : ' is-placeholder'}`}
+      >
+        {(endDate ?? startDate).toLocaleDateString()}
+      </span>
+      <button
+        className="date-range-clear"
+        onClick={handleClearEndDate}
+        disabled={!endDate}
+        title="Clear end date"
+      >
+        Clear
+      </button>
+      <div className="date-time-picker-range-times">
+        <Clock size={18} className="date-time-picker-time-icon" />
+        {renderTimeFields('start')}
+        <span className="date-time-picker-range-separator">–</span>
+        {renderTimeFields('end')}
+      </div>
+    </div>
+  );
+
   const renderControls = () => (
     <div className="date-time-picker-controls">
       {renderDaySummary()}
@@ -910,29 +936,14 @@ export const DateTimePickerModal: React.FC<DateTimePickerModalProps> = ({
         </button>
       </div>
 
-      {isRange && endDate && (
-        <div className="date-range-summary">
-          <div>
-            <strong>
-              {startDate.toLocaleDateString()} - {endDate.toLocaleDateString()}
-            </strong>
-          </div>
-          <button
-            className="date-range-clear"
-            onClick={handleClearEndDate}
-            title="Clear end date"
-          >
-            Clear
-          </button>
-        </div>
-      )}
-
-      {!isAllDay && (
-        <>
-          {renderTimeInputs('start')}
-          {isRange && renderTimeInputs('end')}
-        </>
-      )}
+      {isRange
+        ? renderRange()
+        : !isAllDay && (
+            <div className="date-time-picker-time">
+              <Clock size={18} className="date-time-picker-time-icon" />
+              {renderTimeFields('start')}
+            </div>
+          )}
 
       <div className="date-time-picker-actions">
         <button

@@ -1197,14 +1197,64 @@
 }
 
 /* Time inputs */
-.date-time-picker-time {
+.date-time-picker-time,
+.date-time-picker-time-fields {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.date-time-picker-time-icon {
+.date-time-picker-time-icon,
+.date-time-picker-date-icon {
   color: var(--text-accent);
+}
+
+/* In Range mode the times sit in the columns of their dates */
+.date-time-picker-range {
+  display: grid;
+  grid-template-columns: auto auto auto auto 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.date-time-picker-range-date {
+  font-size: 0.9em;
+  font-weight: var(--font-semibold);
+  color: var(--text-normal);
+  font-variant-numeric: tabular-nums;
+}
+
+.date-time-picker-range-date.is-placeholder {
+  color: var(--text-faint);
+}
+
+.date-time-picker-range-separator {
+  justify-self: center;
+  color: var(--text-muted);
+}
+
+.date-time-picker-range .date-range-clear {
+  justify-self: end;
+}
+
+.date-time-picker-range-times {
+  display: contents;
+}
+
+/* All-day ranges keep the times in the grid, hidden and without height, so
+   that the columns of the dates keep their widths */
+.date-time-picker-range.is-all-day {
+  grid-template-rows: auto 0;
+  row-gap: 0;
+}
+
+.date-time-picker-range.is-all-day .date-time-picker-range-times {
+  visibility: hidden;
+}
+
+.date-time-picker-range.is-all-day .date-time-picker-range-times > * {
+  max-height: 0;
+  overflow: hidden;
 }
 
 .time-input-with-controls {
@@ -1618,14 +1668,6 @@
 }
 
 /* Date range selection styling */
-.date-range-summary {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.9em;
-  color: var(--text-normal);
-}
-
 .date-time-picker-actions {
   display: flex;
   gap: 8px;
@@ -1663,14 +1705,6 @@
   background-color: var(--interactive-accent-hover, var(--interactive-accent));
 }
 
-.date-time-picker-time-label {
-  min-width: 40px;
-  font-size: 0.9em;
-  font-weight: 500;
-  color: var(--text-muted);
-  margin-right: 4px;
-}
-
 /* Enhanced visual styles for selected date ranges */
 .date-time-picker-calendar .fc-day-selected-start,
 .date-time-picker-calendar .fc-day-selected-end,
@@ -1706,9 +1740,14 @@
   transition: all 0.2s ease;
 }
 
-.date-range-clear:hover {
+.date-range-clear:hover:not(:disabled) {
   background-color: var(--background-modifier-hover);
   color: var(--text-accent);
+}
+
+.date-range-clear:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
 /* Delete confirmation styles */
@@ -2005,7 +2044,8 @@
   font-size: 0.75em !important;
 }
 
-.is-mobile .tasks-calendar-datetime-picker-modal .date-time-picker-time-icon {
+.is-mobile .tasks-calendar-datetime-picker-modal .date-time-picker-time-icon,
+.is-mobile .tasks-calendar-datetime-picker-modal .date-time-picker-date-icon {
   transform: scale(0.8);
 }
 
