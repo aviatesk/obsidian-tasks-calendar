@@ -80,6 +80,7 @@ export interface UserCalendarSettings {
   includedTags?: string[]; // included tags, empty array means including every task
   eventPropsMap?: EventPropsMap; // event info map
   newTaskFilePaths?: string[]; // New setting for multiple task creation file paths
+  prependTaskFilePaths?: string[]; // files of `newTaskFilePaths` that take new tasks at the top
   externalSources?: ExternalSource[]; // external calendar sources (ICS files or URLs)
   tasksHidden?: boolean; // hide the tasks, showing only external sources
 }
@@ -101,6 +102,7 @@ export interface CalendarSettings {
   includedTags: string[]; // included tags, empty array means including every task
   eventPropsMap: EventPropsMap; // event info map
   newTaskFilePaths: string[]; // New setting for multiple task creation file paths
+  prependTaskFilePaths: string[]; // files of `newTaskFilePaths` that take new tasks at the top
   externalSources: ExternalSource[]; // external calendar sources (ICS files or URLs)
   tasksHidden: boolean; // hide the tasks, showing only external sources
 }
@@ -167,6 +169,7 @@ export const DEFAULT_CALENDAR_SETTINGS: CalendarSettings = {
     // 'x': { textColor: 'var(--text-faint)', backgroundColor: 'var(--background-secondary)', display: 'block', priority: -1 },
   },
   newTaskFilePaths: ['Tasks.md'], // Default file path for new tasks
+  prependTaskFilePaths: [],
   externalSources: [],
   tasksHidden: false,
 };
@@ -240,6 +243,11 @@ export function toUserCalendarSettings(
     JSON.stringify(DEFAULT_CALENDAR_SETTINGS.excludedTags)
   )
     userSettings.excludedTags = settings.excludedTags;
+  if (
+    JSON.stringify(settings.prependTaskFilePaths) !==
+    JSON.stringify(DEFAULT_CALENDAR_SETTINGS.prependTaskFilePaths)
+  )
+    userSettings.prependTaskFilePaths = settings.prependTaskFilePaths;
   if (
     JSON.stringify(settings.eventPropsMap) !==
     JSON.stringify(DEFAULT_CALENDAR_SETTINGS.eventPropsMap)

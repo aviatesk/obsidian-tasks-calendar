@@ -57,6 +57,9 @@ and this project adheres to
   elsewhere on the text starts editing it as before.
 - Links in the lines below the text of a task in its details also show a preview
   on a hover.
+- Each file among the task creation destinations of a calendar can take new
+  tasks at its top, right below the properties, instead of its bottom: select
+  the arrow of the file in the calendar settings to switch.
 
 ### Changed
 
@@ -92,6 +95,8 @@ and this project adheres to
 - Titles of tasks show emphasis, strikethrough, highlights and code spans, such
   as `**bold**` and `==highlight==`, without their marks, and leave out comments
   (`%%…%%`), as Obsidian does.
+- A task created in a file that does not end with a newline starts a line of its
+  own, instead of joining the file's last line.
 
 ## [0.2.0]
 

@@ -1,4 +1,4 @@
-import { App, Vault, TFile } from 'obsidian';
+import { App, Vault, TFile, getFrontMatterInfo } from 'obsidian';
 import { FileOperationError } from './error-handling';
 import { findTaskBlockEnd } from './task-block';
 
@@ -112,19 +112,42 @@ export async function processTaskBlock(
   return result;
 }
 
+export type InsertPosition = 'append' | 'prepend';
+
 /**
- * Appends content to a file, creating it if it doesn't exist
+ * Inserts whole lines at the end of `fileContent`, or at its top right after
+ * the frontmatter, starting a new line first if the text before them does not
+ * end with one.
+ */
+function insertLines(
+  fileContent: string,
+  lines: string,
+  position: InsertPosition
+): string {
+  const at =
+    position === 'prepend'
+      ? getFrontMatterInfo(fileContent).contentStart
+      : fileContent.length;
+  const before = fileContent.slice(0, at);
+  const separator = before && !before.endsWith('\n') ? '\n' : '';
+  return before + separator + lines + fileContent.slice(at);
+}
+
+/**
+ * Adds lines to a file, creating it if it doesn't exist
  *
  * @param vault Obsidian vault instance
  * @param targetFilePath Path to the target file
- * @param content Content to append
+ * @param lines Lines to add, ending with a newline
+ * @param position Whether to add them at the end or at the top of the file
  * @returns Whether the operation was successful
  * @throws FileOperationError if file operation fails
  */
-export async function appendToFile(
+export async function addLinesToFile(
   vault: Vault,
   targetFilePath: string,
-  content: string
+  lines: string,
+  position: InsertPosition
 ): Promise<boolean> {
   // Check if file exists first
   let file = vault.getAbstractFileByPath(targetFilePath);
@@ -147,10 +170,9 @@ export async function appendToFile(
     throw new FileOperationError(`${targetFilePath} is not a valid file`);
   }
 
-  // Using process for appending content
-  await vault.process(file, fileContent => {
-    return fileContent + content;
-  });
+  await vault.process(file, fileContent =>
+    insertLines(fileContent, lines, position)
+  );
 
   return true;
 }

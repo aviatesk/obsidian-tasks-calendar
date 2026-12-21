@@ -1478,6 +1478,17 @@
   color: var(--text-error);
 }
 
+.tasks-calendar-chip-action {
+  display: inline-flex;
+  cursor: pointer;
+  color: var(--text-muted);
+  --icon-size: var(--icon-xs);
+}
+
+.tasks-calendar-chip-action:hover {
+  color: var(--text-normal);
+}
+
 /* Task text editing container */
 .task-click-tooltip-main-text-container {
   position: relative;

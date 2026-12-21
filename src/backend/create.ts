@@ -1,11 +1,15 @@
 import { App, TFile, normalizePath } from 'obsidian';
 import { formatDateForTask } from './date';
-import { appendToFile } from './file-operations';
+import { addLinesToFile, type InsertPosition } from './file-operations';
 import { TaskValidationError } from './error-handling';
+
+export function isFolderPath(path: string): boolean {
+  return path.endsWith('/') || path.endsWith('\\');
+}
 
 /**
  * Creates a new task based on the target path
- * - If target is a file, appends task to that file
+ * - If target is a file, adds task to that file at `position`
  * - If target is a folder, creates a new note with task text as the name and adds frontmatter
  *
  * @returns The path of the file the task was written to
@@ -21,7 +25,8 @@ export async function createTask(
   endDate: Date | null,
   isAllDay: boolean,
   startDateProperty: string,
-  dateProperty: string
+  dateProperty: string,
+  position: InsertPosition
 ): Promise<string> {
   // Validate inputs
   if (!taskText.trim()) {
@@ -61,10 +66,7 @@ export async function createTask(
   // Add a newline at the end
   formattedTask += '\n';
 
-  // Check if the target path ends with / or \ indicating a folder
-  const isFolder = targetPath.endsWith('/') || targetPath.endsWith('\\');
-
-  if (isFolder) {
+  if (isFolderPath(targetPath)) {
     // Create a new note in the folder with task text as the name
     const fileName = `${sanitizeFilename(taskText)}.md`;
     const fullPath = normalizePath(`${targetPath}${fileName}`);
@@ -72,8 +74,7 @@ export async function createTask(
     // Check if file already exists
     const existingFile = app.vault.getAbstractFileByPath(fullPath);
     if (existingFile instanceof TFile) {
-      // If file exists, append the task to it
-      await appendToFile(app.vault, fullPath, formattedTask);
+      await addLinesToFile(app.vault, fullPath, formattedTask, position);
       return fullPath;
     } else {
       const file = await app.vault.create(fullPath, '');
@@ -85,8 +86,7 @@ export async function createTask(
       return file.path;
     }
   } else {
-    // Regular file path, just append the task
-    await appendToFile(app.vault, targetPath, formattedTask);
+    await addLinesToFile(app.vault, targetPath, formattedTask, position);
     return normalizePath(targetPath);
   }
 }

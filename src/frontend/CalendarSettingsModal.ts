@@ -1,4 +1,11 @@
-import { App, Modal, SecretComponent, Setting } from 'obsidian';
+import {
+  App,
+  Modal,
+  SecretComponent,
+  Setting,
+  setIcon,
+  setTooltip,
+} from 'obsidian';
 import {
   CalendarSettings,
   DEFAULT_CALENDAR_SETTINGS,
@@ -7,6 +14,7 @@ import {
   externalSourceName,
   isUrlSource,
 } from '../TasksCalendarSettings';
+import { isFolderPath } from '../backend/create';
 import { normalizeTag } from '../backend/tag';
 import { ConfirmModal } from './ConfirmModal';
 import { PathSuggest } from './PathSuggest';
@@ -93,8 +101,9 @@ export class CalendarSettingsModal extends Modal {
       .setName('Task creation destinations')
       .setDesc(
         'Destinations where new tasks will be created when clicking on dates. ' +
-          'Specify a .md file path to append tasks as Markdown list items, ' +
-          'or a folder path (ending with /) to create new notes.'
+          'Specify a .md file path to add tasks as Markdown list items, ' +
+          'or a folder path (ending with /) to create new notes. ' +
+          'Select the arrow of a file to add its tasks at the top, below the properties, instead of the bottom.'
       );
 
     this.renderPathList(el);
@@ -168,14 +177,15 @@ export class CalendarSettingsModal extends Modal {
       for (const path of paths) {
         const chip = chipList.createDiv({ cls: 'tasks-calendar-chip' });
         chip.createSpan({ text: path });
+        if (!isFolderPath(path)) this.renderPositionToggle(chip, path);
         const removeBtn = chip.createSpan({
           cls: 'tasks-calendar-chip-remove',
           text: '×',
         });
         removeBtn.addEventListener('click', () => {
-          this.update(
-            'newTaskFilePaths',
-            paths.filter(p => p !== path)
+          this.updateDestinations(
+            paths.filter(p => p !== path),
+            this.settings.prependTaskFilePaths.filter(p => p !== path)
           );
           this.buildContent();
         });
@@ -214,12 +224,42 @@ export class CalendarSettingsModal extends Modal {
           .setIcon('reset')
           .setTooltip('Reset to default')
           .onClick(() => {
-            this.update('newTaskFilePaths', [
-              ...DEFAULT_CALENDAR_SETTINGS.newTaskFilePaths,
-            ]);
+            this.updateDestinations(
+              [...DEFAULT_CALENDAR_SETTINGS.newTaskFilePaths],
+              [...DEFAULT_CALENDAR_SETTINGS.prependTaskFilePaths]
+            );
             this.buildContent();
           })
       );
+  }
+
+  private renderPositionToggle(chip: HTMLElement, path: string): void {
+    const prependPaths = this.settings.prependTaskFilePaths;
+    const prepends = prependPaths.includes(path);
+    const toggle = chip.createSpan({ cls: 'tasks-calendar-chip-action' });
+    setIcon(toggle, prepends ? 'arrow-up-to-line' : 'arrow-down-to-line');
+    setTooltip(
+      toggle,
+      prepends ? 'New tasks go to the top' : 'New tasks go to the bottom'
+    );
+    toggle.addEventListener('click', () => {
+      this.update(
+        'prependTaskFilePaths',
+        prepends
+          ? prependPaths.filter(p => p !== path)
+          : [...prependPaths, path]
+      );
+      this.buildContent();
+    });
+  }
+
+  private updateDestinations(paths: string[], prependPaths: string[]): void {
+    this.settings = {
+      ...this.settings,
+      newTaskFilePaths: paths,
+      prependTaskFilePaths: prependPaths,
+    };
+    this.onSettingsChange({ ...this.settings });
   }
 
   private buildExternalSourcesSection(el: HTMLElement): void {

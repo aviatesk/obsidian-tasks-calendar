@@ -748,7 +748,10 @@ export class TasksCalendarItemView extends ItemView {
         endDate,
         isAllDay,
         this.settings.startDateProperty,
-        this.settings.dateProperty
+        this.settings.dateProperty,
+        this.settings.prependTaskFilePaths.includes(targetPath)
+          ? 'prepend'
+          : 'append'
       );
 
       this.refetchNowAndOnReindex(createdFilePath);

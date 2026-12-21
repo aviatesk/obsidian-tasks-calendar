@@ -180,6 +180,11 @@ You can install Tasks Calendar either via
   or drag & drop to adjust dates. The view refreshes automatically when tasks
   are updated in your vault.
 
+- **Creating tasks** Click a date to create a task there, in one of the
+  destinations listed under **Task creation destinations** in the calendar
+  settings. A file takes the task at its bottom, or at its top below the
+  properties once you select its arrow. A folder takes a new note for each task.
+
 - **File property tasks** Add status and date properties to your frontmatter to
   treat entire notes as tasks. The file name will display as the task title on
   the calendar.
