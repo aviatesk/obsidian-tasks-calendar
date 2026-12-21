@@ -3,7 +3,7 @@ import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { Calendar } from '@fullcalendar/core';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import interactionPlugin from '@fullcalendar/interaction';
-import { CalendarDays, Clock } from 'lucide-react';
+import { CalendarDays, Clock, X } from 'lucide-react';
 import { FIRST_DAY } from '../TasksCalendarSettings';
 import type { ConfigManager } from '../ConfigManager';
 import {
@@ -778,6 +778,7 @@ export const DateTimePickerModal: React.FC<DateTimePickerModalProps> = ({
         <div className="date-time-picker-time-fields">
           <div className="time-input-with-controls">
             <select
+              className="date-time-picker-time-select"
               value={isEnd ? endHours : hours}
               onChange={e =>
                 isEnd
@@ -797,6 +798,7 @@ export const DateTimePickerModal: React.FC<DateTimePickerModalProps> = ({
           <span className="date-time-picker-time-separator">:</span>
           <div className="time-input-with-controls">
             <select
+              className="date-time-picker-time-select"
               value={isEnd ? endMinutes : minutes}
               onChange={e =>
                 isEnd
@@ -894,12 +896,12 @@ export const DateTimePickerModal: React.FC<DateTimePickerModalProps> = ({
         {(endDate ?? startDate).toLocaleDateString()}
       </span>
       <button
-        className="date-range-clear"
+        className="clickable-icon date-range-clear"
         onClick={handleClearEndDate}
         disabled={!endDate}
-        title="Clear end date"
+        aria-label="Clear end date"
       >
-        Clear
+        <X size={16} />
       </button>
       <div className="date-time-picker-range-times">
         <Clock size={18} className="date-time-picker-time-icon" />

@@ -1237,6 +1237,14 @@
   justify-self: end;
 }
 
+/* Specific enough to keep the icon button as compact as the dates, also
+   where a theme pads clickable icons more */
+.modal.tasks-calendar-datetime-picker-modal
+  .date-time-picker-range
+  .date-range-clear {
+  padding: var(--size-2-2);
+}
+
 .date-time-picker-range-times {
   display: contents;
 }
@@ -1250,11 +1258,6 @@
 
 .date-time-picker-range.is-all-day .date-time-picker-range-times {
   visibility: hidden;
-}
-
-.date-time-picker-range.is-all-day .date-time-picker-range-times > * {
-  max-height: 0;
-  overflow: hidden;
 }
 
 .time-input-with-controls {
@@ -1401,9 +1404,26 @@
   padding: 12px;
 }
 
-.is-mobile .time-input-with-controls select {
-  padding: 8px;
+/* Mobile picks times from native selects, drawn like the time inputs of the
+   desktop instead of as tall dropdowns. 16px keeps iOS from zooming in. */
+.is-mobile .tasks-calendar-datetime-picker-modal .date-time-picker-time-fields {
+  gap: 4px;
+}
+
+.is-mobile
+  .tasks-calendar-datetime-picker-modal
+  select.date-time-picker-time-select {
+  height: auto;
+  padding: 2px 8px;
   font-size: 16px;
+  text-align: center;
+  text-align-last: center;
+  background-color: var(--background-secondary);
+  background-image: none;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 4px;
+  box-shadow: none;
+  color: var(--text-normal);
 }
 
 /* Update the existing selector to not display event time in most places */
@@ -1729,25 +1749,9 @@
   margin: 2px;
 }
 
-.date-range-clear {
-  background-color: var(--background-secondary-alt);
-  color: var(--text-muted);
-  border: 1px solid var(--background-modifier-border);
-  border-radius: 4px;
-  padding: 2px 6px;
-  cursor: pointer;
-  font-size: 0.8em;
-  transition: all 0.2s ease;
-}
-
-.date-range-clear:hover:not(:disabled) {
-  background-color: var(--background-modifier-hover);
-  color: var(--text-accent);
-}
-
+/* Shown only when there is an end date to clear, keeping its place */
 .date-range-clear:disabled {
-  opacity: 0.4;
-  cursor: default;
+  visibility: hidden;
 }
 
 /* Delete confirmation styles */
@@ -2024,18 +2028,16 @@
   gap: 4px !important;
 }
 
+/* As compact as on desktop, instead of the height of mobile inputs */
 .is-mobile
   .tasks-calendar-datetime-picker-modal
-  .date-time-picker-segment-button {
-  padding: 2px 8px !important;
-  font-size: 0.75em !important;
-}
-
+  .date-time-picker-segment-button,
 .is-mobile
   .tasks-calendar-datetime-picker-modal
   .date-time-picker-range-toggle {
-  padding: 2px 8px !important;
-  font-size: 0.75em !important;
+  height: auto !important;
+  padding: 4px 12px !important;
+  font-size: 0.85em !important;
 }
 
 .is-mobile .tasks-calendar-datetime-picker-modal .date-time-picker-time-input {
@@ -2053,6 +2055,7 @@
   .tasks-calendar-datetime-picker-modal
   .date-time-picker-cancel-button,
 .is-mobile .tasks-calendar-datetime-picker-modal .date-time-picker-done-button {
-  padding: 2px 0 !important;
-  font-size: 0.75em !important;
+  height: auto !important;
+  padding: 4px 0 !important;
+  font-size: 0.9em !important;
 }
