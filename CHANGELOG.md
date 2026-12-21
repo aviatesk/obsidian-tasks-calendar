@@ -89,6 +89,9 @@ and this project adheres to
   and nested tags, such as `#area/work`, which they showed. A `#` in a link,
   such as `[[note#heading]]`, no longer counts as a tag, so the title keeps it.
   The text of tasks with either can now be edited in the task's details.
+- Titles of tasks show emphasis, strikethrough, highlights and code spans, such
+  as `**bold**` and `==highlight==`, without their marks, and leave out comments
+  (`%%…%%`), as Obsidian does.
 
 ## [0.2.0]
 
