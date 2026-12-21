@@ -111,6 +111,7 @@ export interface PluginSettings {
   activeCalendar: string;
   calendars: CalendarSettings[];
   autoOpenOnStartup: boolean;
+  handleNoteCheckboxes: boolean; // handle the task checkboxes in notes as the calendar does
   logLevel: LogLevel;
 }
 
@@ -174,6 +175,7 @@ export const DEFAULT_PLUGIN_SETTINGS: PluginSettings = {
   activeCalendar: 'default',
   calendars: [DEFAULT_CALENDAR_SETTINGS],
   autoOpenOnStartup: true,
+  handleNoteCheckboxes: true,
   logLevel: 'warn',
 };
 

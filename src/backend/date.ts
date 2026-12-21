@@ -1,21 +1,20 @@
 /**
- * Returns current date formatted as YYYY-MM-DD in local time zone
+ * Returns the current date formatted as YYYY-MM-DD, or as YYYY-MM-DDTHH:mm
+ * when `withTime` is set, in the local time zone
  *
- * This function ensures the date is formatted based on the user's local time,
- * not UTC, which is important for task completion dates to reflect when
+ * The local time, not UTC, is used so that task completion dates reflect when
  * the user actually marked the task as complete in their time zone.
- *
- * @returns Formatted date string YYYY-MM-DD
  */
-export function getCurrentDateFormatted(): string {
-  const now = new Date();
+export function getCurrentDateFormatted(withTime: boolean): string {
+  return formatDateForTask(new Date(), !withTime, false);
+}
 
-  // Get local date components
-  const year = now.getFullYear();
-  const month = (now.getMonth() + 1).toString().padStart(2, '0');
-  const day = now.getDate().toString().padStart(2, '0');
-
-  return `${year}-${month}-${day}`;
+/**
+ * Whether the value of a date property holds a time, i.e. the task is timed
+ * rather than all-day
+ */
+export function hasTime(value: unknown): boolean {
+  return typeof value === 'string' && value.includes('T');
 }
 
 /**

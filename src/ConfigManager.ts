@@ -49,6 +49,7 @@ export class ConfigManager {
         activeCalendar: settings.activeCalendar,
         calendars: settings.calendars.map(toUserCalendarSettings),
         autoOpenOnStartup: settings.autoOpenOnStartup,
+        handleNoteCheckboxes: settings.handleNoteCheckboxes,
         logLevel: settings.logLevel,
       };
       await saveData(dataToSave);
@@ -126,11 +127,22 @@ export class ConfigManager {
         ? data.autoOpenOnStartup
         : DEFAULT_PLUGIN_SETTINGS.autoOpenOnStartup;
 
+    const handleNoteCheckboxes =
+      typeof data.handleNoteCheckboxes === 'boolean'
+        ? data.handleNoteCheckboxes
+        : DEFAULT_PLUGIN_SETTINGS.handleNoteCheckboxes;
+
     const logLevel = ConfigManager.isLogLevel(data.logLevel)
       ? data.logLevel
       : DEFAULT_PLUGIN_SETTINGS.logLevel;
 
-    return { activeCalendar, calendars, autoOpenOnStartup, logLevel };
+    return {
+      activeCalendar,
+      calendars,
+      autoOpenOnStartup,
+      handleNoteCheckboxes,
+      logLevel,
+    };
   }
 
   get<K extends keyof PluginSettings>(key: K): PluginSettings[K] {

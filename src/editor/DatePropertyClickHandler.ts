@@ -1,8 +1,8 @@
 import { type App, TFile } from 'obsidian';
 import { DateTimePickerNativeModal } from '../frontend/DateTimePickerModal';
-import { formatDateForTask } from '../backend/date';
-import { processFileLine } from '../backend/file-operations';
+import { formatDateForTask, getCurrentDateFormatted } from '../backend/date';
 import {
+  type ParsedTask,
   parseTask,
   getTaskProperty,
   setTaskProperty,
@@ -11,12 +11,17 @@ import {
 } from '../backend/parse';
 import handleError from '../backend/error-handling';
 import { createLogger } from '../logging';
+import {
+  type TaskLocation,
+  fileTaskLocation,
+  processTaskLine,
+} from './TaskLocation';
 
 const logger = createLogger('DatePropertyClickHandler');
 
 const DATE_VALUE_PATTERN = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/;
 
-function parseDateValue(value: string): Date | null {
+export function parseDateValue(value: string): Date | null {
   if (!DATE_VALUE_PATTERN.test(value)) return null;
   const isAllDay = !value.includes('T');
   return new Date(isAllDay ? value + 'T00:00:00' : value);
@@ -66,6 +71,7 @@ export function openDatePropertyPicker(params: {
       return;
     }
 
+    const location = fileTaskLocation(app, file, lines, lineNumber);
     const rangeMode = isRangeProperty(
       propertyName,
       startDateProperty,
@@ -75,32 +81,50 @@ export function openDatePropertyPicker(params: {
     if (rangeMode) {
       openRangeDatePicker(
         app,
-        file,
+        location,
         parsed,
         currentValue,
-        lineNumber,
         startDateProperty,
         endDateProperty
       );
     } else {
-      openSingleDatePicker(
-        app,
-        file,
-        parsed,
-        currentValue,
-        lineNumber,
-        propertyName
-      );
+      openSingleDatePicker(app, location, parsed, currentValue, propertyName);
     }
   });
 }
 
+/**
+ * Opens the date picker for the dates of a task, on its date or start date,
+ * or on today for a task without dates.
+ */
+export function openTaskDatePicker(
+  app: App,
+  location: TaskLocation,
+  startDateProperty: string,
+  endDateProperty: string
+): void {
+  const parsed = parseTask(location.taskLine);
+  const currentValue =
+    [
+      getTaskProperty(parsed, endDateProperty),
+      getTaskProperty(parsed, startDateProperty),
+    ].find(value => value !== undefined && DATE_VALUE_PATTERN.test(value)) ??
+    getCurrentDateFormatted(false);
+  openRangeDatePicker(
+    app,
+    location,
+    parsed,
+    currentValue,
+    startDateProperty,
+    endDateProperty
+  );
+}
+
 function openRangeDatePicker(
   app: App,
-  file: TFile,
-  parsed: ReturnType<typeof parseTask>,
+  location: TaskLocation,
+  parsed: ParsedTask,
   currentValue: string,
-  lineNumber: number,
   startDateProperty: string,
   endDateProperty: string
 ): void {
@@ -129,39 +153,34 @@ function openRangeDatePicker(
       newEndDate: Date | null,
       doneIsAllDay: boolean
     ) => {
-      void processFileLine(
-        app.vault,
-        file,
-        lineNumber,
-        (lineContent: string) => {
-          const task = parseTask(lineContent);
+      void processTaskLine(location, (lineContent: string) => {
+        const task = parseTask(lineContent);
 
-          if (newEndDate) {
-            const formattedStart = formatDateForTask(
-              newStartDate,
-              doneIsAllDay,
-              false
-            );
-            const formattedEnd = formatDateForTask(
-              newEndDate,
-              doneIsAllDay,
-              true
-            );
-            let updated = setTaskProperty(
-              task,
-              startDateProperty,
-              formattedStart
-            );
-            updated = setTaskProperty(updated, endDateProperty, formattedEnd);
-            return reconstructTask(updated);
-          }
-
-          let updated = removeTaskProperty(task, startDateProperty);
-          const newValue = formatDateForTask(newStartDate, doneIsAllDay, false);
-          updated = setTaskProperty(updated, endDateProperty, newValue);
+        if (newEndDate) {
+          const formattedStart = formatDateForTask(
+            newStartDate,
+            doneIsAllDay,
+            false
+          );
+          const formattedEnd = formatDateForTask(
+            newEndDate,
+            doneIsAllDay,
+            true
+          );
+          let updated = setTaskProperty(
+            task,
+            startDateProperty,
+            formattedStart
+          );
+          updated = setTaskProperty(updated, endDateProperty, formattedEnd);
           return reconstructTask(updated);
         }
-      ).catch(error => {
+
+        let updated = removeTaskProperty(task, startDateProperty);
+        const newValue = formatDateForTask(newStartDate, doneIsAllDay, false);
+        updated = setTaskProperty(updated, endDateProperty, newValue);
+        return reconstructTask(updated);
+      }).catch(error => {
         handleError(error, 'Failed to update date property', logger);
       });
     },
@@ -170,10 +189,9 @@ function openRangeDatePicker(
 
 function openSingleDatePicker(
   app: App,
-  file: TFile,
-  parsed: ReturnType<typeof parseTask>,
+  location: TaskLocation,
+  parsed: ParsedTask,
   currentValue: string,
-  lineNumber: number,
   propertyName: string
 ): void {
   const isAllDay = !currentValue.includes('T');
@@ -191,17 +209,12 @@ function openSingleDatePicker(
       _newEndDate: Date | null,
       doneIsAllDay: boolean
     ) => {
-      void processFileLine(
-        app.vault,
-        file,
-        lineNumber,
-        (lineContent: string) => {
-          const task = parseTask(lineContent);
-          const newValue = formatDateForTask(newDate, doneIsAllDay, false);
-          const updated = setTaskProperty(task, propertyName, newValue);
-          return reconstructTask(updated);
-        }
-      ).catch(error => {
+      void processTaskLine(location, (lineContent: string) => {
+        const task = parseTask(lineContent);
+        const newValue = formatDateForTask(newDate, doneIsAllDay, false);
+        const updated = setTaskProperty(task, propertyName, newValue);
+        return reconstructTask(updated);
+      }).catch(error => {
         handleError(error, 'Failed to update date property', logger);
       });
     },

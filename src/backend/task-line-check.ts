@@ -20,6 +20,14 @@ function getTaskTextFingerprint(taskText: string): string {
 }
 
 /**
+ * Returns the text of the task on the given line, i.e. what follows its
+ * checkbox, or `undefined` if the line holds no task.
+ */
+export function getTaskLineText(lineContent: string): string | undefined {
+  return TASK_LINE_PATTERN.exec(lineContent)?.[1];
+}
+
+/**
  * Verifies that the given line still holds the task with the given text.
  *
  * The line number of a task comes from the Dataview index, which lags behind
@@ -32,7 +40,7 @@ export function assertTaskLineMatches(
   lineContent: string,
   expectedTaskText: string
 ): void {
-  const lineText = TASK_LINE_PATTERN.exec(lineContent)?.[1];
+  const lineText = getTaskLineText(lineContent);
   if (
     lineText === undefined ||
     getTaskTextFingerprint(lineText) !==

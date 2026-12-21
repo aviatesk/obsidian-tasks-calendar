@@ -41,13 +41,20 @@ export async function deleteTask(
       throw new TaskValidationError('Valid line number must be specified');
     }
 
-    // An empty line would split the surrounding blockquote or callout in two,
-    // so a task inside of one is removed without leaving a line behind
     const result = await processTaskBlock(app.vault, file, line, taskLine => {
       assertTaskLineMatches(taskLine, expectedTaskText);
-      return getQuoteDepth(taskLine) > 0 ? [] : [''];
+      return deleteTaskBlock(taskLine);
     });
 
     return result.changed;
   }
+}
+
+/**
+ * Returns the lines that replace a task and its body when the task is
+ * deleted. An empty line would split the surrounding blockquote or callout in
+ * two, so a task inside of one is removed without leaving a line behind.
+ */
+export function deleteTaskBlock(taskLine: string): string[] {
+  return getQuoteDepth(taskLine) > 0 ? [] : [''];
 }

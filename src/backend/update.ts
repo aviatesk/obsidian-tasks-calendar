@@ -5,10 +5,11 @@ import {
   hasEmbeddedTags,
   setTaskProperty,
   removeTaskProperty,
+  getTaskProperty,
   getContentFragments,
   cloneTask,
 } from './parse';
-import { getCurrentDateFormatted, formatDateForTask } from './date';
+import { getCurrentDateFormatted, formatDateForTask, hasTime } from './date';
 import {
   processFileLine,
   processTaskBlock,
@@ -73,7 +74,9 @@ export async function updateTaskStatus(
 function applyStatusChange(
   currentStatus: string,
   newStatus: string,
-  frontmatter: Record<string, unknown>
+  frontmatter: Record<string, unknown>,
+  dateProperty: string,
+  startDateProperty: string
 ): void {
   const oldStatusOption = STATUS_OPTIONS.find(o => o.value === currentStatus);
   const newStatusOption = STATUS_OPTIONS.find(o => o.value === newStatus);
@@ -92,7 +95,10 @@ function applyStatusChange(
   }
 
   if (newProp) {
-    frontmatter[newProp] = getCurrentDateFormatted();
+    frontmatter[newProp] = getCurrentDateFormatted(
+      hasTime(frontmatter[dateProperty]) ||
+        hasTime(frontmatter[startDateProperty])
+    );
   }
 }
 
@@ -108,7 +114,13 @@ async function updateFrontmatterTaskStatus(
 
   await app.fileManager.processFrontMatter(file, frontmatter => {
     const currentStatus = (frontmatter.status as string) || '';
-    applyStatusChange(currentStatus, newStatus, frontmatter);
+    applyStatusChange(
+      currentStatus,
+      newStatus,
+      frontmatter,
+      dateProperty,
+      startDateProperty
+    );
 
     if (
       isCompletionStatus(newStatus) &&
@@ -158,34 +170,66 @@ async function updateInlineTaskStatus(
   startDateProperty: string,
   result: UpdateStatusResult
 ): Promise<void> {
-  const needsRecurrence = isCompletionStatus(newStatus);
-
-  if (needsRecurrence) {
-    await processTaskBlock(app.vault, file, line, (taskLine, bodyLines) => {
-      assertTaskLineMatches(taskLine, expectedTaskText);
-      const updatedLine = applyInlineStatusChange(taskLine, newStatus);
-
-      const parsedCompleted = parseTask(updatedLine);
-      const newTaskLine = buildRecurringTaskLine(
-        parsedCompleted,
-        dateProperty,
-        startDateProperty
-      );
-
-      if (!newTaskLine) return [updatedLine, ...bodyLines];
-
-      result.recurringTaskCreated = true;
-      return [updatedLine, ...bodyLines, newTaskLine, ...bodyLines];
-    });
-  } else {
-    await processFileLine(app.vault, file, line, taskLine => {
-      assertTaskLineMatches(taskLine, expectedTaskText);
-      return applyInlineStatusChange(taskLine, newStatus);
-    });
-  }
+  await processTaskBlock(app.vault, file, line, (taskLine, bodyLines) => {
+    assertTaskLineMatches(taskLine, expectedTaskText);
+    const changed = changeTaskBlockStatus(
+      taskLine,
+      bodyLines,
+      newStatus,
+      dateProperty,
+      startDateProperty
+    );
+    result.recurringTaskCreated = changed.recurringTaskCreated;
+    return changed.lines;
+  });
 }
 
-function applyInlineStatusChange(taskLine: string, newStatus: string): string {
+export interface StatusChangedBlock {
+  lines: string[];
+  recurringTaskCreated: boolean;
+}
+
+/**
+ * Changes the status of a task written in a list, given its line and its
+ * body lines. When a recurring task is completed, the returned lines are
+ * followed by the next instance, which gets its own copy of the body.
+ */
+export function changeTaskBlockStatus(
+  taskLine: string,
+  bodyLines: string[],
+  newStatus: string,
+  dateProperty: string,
+  startDateProperty: string
+): StatusChangedBlock {
+  const updatedLine = applyInlineStatusChange(
+    taskLine,
+    newStatus,
+    dateProperty,
+    startDateProperty
+  );
+  const newTaskLine = isCompletionStatus(newStatus)
+    ? buildRecurringTaskLine(
+        parseTask(updatedLine),
+        dateProperty,
+        startDateProperty
+      )
+    : null;
+
+  if (!newTaskLine) {
+    return { lines: [updatedLine, ...bodyLines], recurringTaskCreated: false };
+  }
+  return {
+    lines: [updatedLine, ...bodyLines, newTaskLine, ...bodyLines],
+    recurringTaskCreated: true,
+  };
+}
+
+function applyInlineStatusChange(
+  taskLine: string,
+  newStatus: string,
+  dateProperty: string,
+  startDateProperty: string
+): string {
   const parsedTask = parseTask(taskLine);
 
   const currentStatus = parsedTask.status;
@@ -207,10 +251,13 @@ function applyInlineStatusChange(taskLine: string, newStatus: string): string {
   }
 
   if (newProp) {
+    const isTimed =
+      hasTime(getTaskProperty(parsedTask, dateProperty)) ||
+      hasTime(getTaskProperty(parsedTask, startDateProperty));
     updatedTask = setTaskProperty(
       updatedTask,
       newProp,
-      getCurrentDateFormatted()
+      getCurrentDateFormatted(isTimed)
     );
   }
 

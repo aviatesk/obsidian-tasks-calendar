@@ -65,6 +65,8 @@ That's it. You are free to write your tasks wherever you want.
     task line
   - Click any date inline field to open a date picker (works in both live
     preview and reading view)
+  - Check a task in a note to complete it as the calendar does, and right-click
+    its checkbox for the other actions of the calendar
 
 - **External calendar sources**: Overlay events from local ICS files onto the
   calendar. Configure file path, color, and opacity per source. Events
@@ -188,6 +190,15 @@ You can install Tasks Calendar either via
   values offer pattern suggestions like `every week`. Clicking a date inline
   field (e.g., `[due:: 2026-03-01]`) in either live preview or reading view
   opens a date picker to update the value in place.
+
+- **Task checkboxes in notes** Checking a task in a note completes it as the
+  calendar does: it adds a `completion` date (with the time for a task with a
+  time), and a recurring task gets its next instance. Unchecking a completed or
+  cancelled task reopens it and removes that date. Right-clicking a checkbox
+  shows a menu to set any status, edit the dates, show the task's date in the
+  calendar, or delete the task. This works in live preview and reading view, and
+  can be turned off with **Handle task checkboxes in notes** in the plugin
+  settings. Task lists of Dataview queries keep Dataview's own behavior.
 
 - **Recurring tasks** Add a `[recurrence:: <pattern>]` property to any task.
   When the task is marked as completed, a new incomplete task is automatically

@@ -37,8 +37,20 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- Checking a task in a note, in live preview or reading view, changes its status
+  as the calendar does: a `completion` date is added, a recurring task gets its
+  next instance, and unchecking a completed or cancelled task reopens it.
+  Right-clicking the checkbox shows a menu with every status, editing the dates,
+  showing the task's date in the calendar, and deleting the task. The new
+  setting **Handle task checkboxes in notes**, on by default, turns this off.
+
 ### Changed
 
+- The `completion`, `cancelled` and `deferred` dates of a task with a time
+  include the time when the status was changed, such as
+  `[completion:: 2026-12-21T14:35]`. All-day tasks keep the date alone.
 - Past events of external calendar sources are shown at half their source's
   opacity, keeping their color, so that they recede as completed tasks do.
 - Titles of external events on light colors, such as yellow, are black instead

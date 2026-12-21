@@ -84,6 +84,7 @@ export class TasksCalendarItemView extends ItemView {
   private footerEl: HTMLElement | null = null;
   private closeDropdown: ((event: MouseEvent) => void) | null = null;
   private periodScroller: PeriodScroller | null = null;
+  private pendingDate: Date | null = null;
   private readonly externalSources: ExternalSourceReader;
 
   constructor(leaf: WorkspaceLeaf, plugin: TasksCalendarPlugin) {
@@ -104,6 +105,18 @@ export class TasksCalendarItemView extends ItemView {
 
   getIcon(): string {
     return 'lucide-calendar-check';
+  }
+
+  /**
+   * Moves the calendar to the period that contains `date`, once the calendar
+   * has been created if the view has just been opened.
+   */
+  showDate(date: Date) {
+    if (this.calendar) {
+      this.calendar.gotoDate(date);
+    } else {
+      this.pendingDate = date;
+    }
   }
 
   async onOpen() {
@@ -343,6 +356,10 @@ export class TasksCalendarItemView extends ItemView {
     );
 
     this.calendar.render();
+    if (this.pendingDate) {
+      this.calendar.gotoDate(this.pendingDate);
+      this.pendingDate = null;
+    }
 
     // FullCalendar may replace the title element, so the click on it is
     // caught on the calendar.

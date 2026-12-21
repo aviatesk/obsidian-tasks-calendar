@@ -13,6 +13,9 @@ import {
 } from './editor/TaskPropertySuggest';
 import { createDatePropertyExtension } from './editor/DatePropertyDecoration';
 import { createDatePropertyPostProcessor } from './editor/DatePropertyPostProcessor';
+import type { TaskCheckboxHost } from './editor/TaskCheckboxActions';
+import { createTaskCheckboxExtension } from './editor/TaskCheckboxExtension';
+import { createTaskCheckboxPostProcessor } from './editor/TaskCheckboxPostProcessor';
 import { createLogger, setLogLevel } from './logging';
 import { ConfigManager } from './ConfigManager';
 
@@ -70,6 +73,16 @@ export default class TasksCalendarPlugin extends Plugin {
       createDatePropertyPostProcessor(this.app, this.configManager)
     );
 
+    const checkboxHost: TaskCheckboxHost = {
+      app: this.app,
+      configManager: this.configManager,
+      showDateInCalendar: date => this.showDateInCalendar(date),
+    };
+    this.registerEditorExtension(createTaskCheckboxExtension(checkboxHost));
+    this.registerMarkdownPostProcessor(
+      createTaskCheckboxPostProcessor(checkboxHost)
+    );
+
     this.app.workspace.onLayoutReady(() => {
       this.addRibbonIcon('lucide-calendar-check', 'Tasks calendar', () => {
         void this.activateView();
@@ -92,7 +105,7 @@ export default class TasksCalendarPlugin extends Plugin {
     await this.configManager.reload();
   }
 
-  private async activateView() {
+  private async activateView(): Promise<WorkspaceLeaf | null> {
     const { workspace } = this.app;
     const leaves = workspace.getLeavesOfType(VIEW_TYPE);
     let leaf: WorkspaceLeaf | null;
@@ -110,5 +123,11 @@ export default class TasksCalendarPlugin extends Plugin {
     if (leaf) {
       await workspace.revealLeaf(leaf);
     }
+    return leaf;
+  }
+
+  private async showDateInCalendar(date: Date) {
+    const leaf = await this.activateView();
+    if (leaf?.view instanceof TasksCalendarItemView) leaf.view.showDate(date);
   }
 }
