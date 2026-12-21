@@ -79,6 +79,8 @@ and this project adheres to
   showed nothing. It opens as soon as `[` is typed, also with **Auto pair
   brackets** off, and leaves `[[` links and the rest of the line to the other
   completions.
+- On touch screens, a tap on a day in the date picker's **Range** mode sets the
+  start or end date, which took a long press.
 
 ## [0.2.0]
 

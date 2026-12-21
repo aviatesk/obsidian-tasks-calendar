@@ -420,62 +420,57 @@ export const DateTimePickerModal: React.FC<DateTimePickerModalProps> = ({
             info.el.classList.add('fc-day-in-range');
           }
         },
+        // Clicks and taps on a day come here. On touch screens a tap starts
+        // no selection, which takes a long press there.
         dateClick: info => {
-          // In Range mode, let `select` handle all clicks
-          if (isRangeRef.current) return;
-
-          const clickedDate = new Date(info.dateStr);
+          const clickedDate = new Date(info.date);
           clickedDate.setHours(startDate.getHours());
           clickedDate.setMinutes(startDate.getMinutes());
 
-          handleDateChange(clickedDate, null);
-          setStatsDate(new Date(info.date));
+          if (!isRangeRef.current) {
+            handleDateChange(clickedDate, null);
+          } else if (awaitingEndDate.current) {
+            // Set as end date, auto-swap if before start
+            let finalStart = startDateRef.current;
+            let finalEnd = clickedDate;
+            if (clickedDate < finalStart) {
+              finalEnd = finalStart;
+              finalStart = clickedDate;
+            }
+            awaitingEndDate.current = false;
+            handleDateChange(finalStart, finalEnd);
+          } else {
+            // New start, clear end, await end again
+            awaitingEndDate.current = true;
+            handleDateChange(clickedDate, null);
+          }
 
+          setStatsDate(new Date(info.date));
           updateSelectedDateHighlight();
         },
+        // Selections over several days come from dragging; a single day
+        // is left to `dateClick`.
         select: info => {
-          const newStartDate = new Date(info.start);
+          calendar.unselect();
 
           // For FullCalendar, the end date is exclusive but we want to display inclusive dates
-          const exclusiveEnd = new Date(info.end);
-          const inclusiveEnd = new Date(exclusiveEnd);
+          const inclusiveEnd = new Date(info.end);
           inclusiveEnd.setDate(inclusiveEnd.getDate() - 1);
+          if (info.start.toDateString() === inclusiveEnd.toDateString()) return;
 
+          const newStartDate = new Date(info.start);
           newStartDate.setHours(startDate.getHours());
           newStartDate.setMinutes(startDate.getMinutes());
 
-          const isSingleDayClick =
-            newStartDate.toDateString() === inclusiveEnd.toDateString();
-
           if (isRangeRef.current) {
-            if (isSingleDayClick) {
-              if (awaitingEndDate.current) {
-                // Set as end date, auto-swap if before start
-                let finalStart = startDateRef.current;
-                let finalEnd = newStartDate;
-                if (newStartDate < finalStart) {
-                  finalEnd = finalStart;
-                  finalStart = newStartDate;
-                }
-                awaitingEndDate.current = false;
-                handleDateChange(finalStart, finalEnd);
-              } else {
-                // New start, clear end, await end again
-                awaitingEndDate.current = true;
-                handleDateChange(newStartDate, null);
-              }
-            } else {
-              // Drag selection sets both start and end
-              awaitingEndDate.current = false;
-              handleDateChange(newStartDate, inclusiveEnd);
-            }
+            awaitingEndDate.current = false;
+            handleDateChange(newStartDate, inclusiveEnd);
           } else {
             // Non-range modes: set as start only
             handleDateChange(newStartDate, null);
           }
 
           setStatsDate(new Date(info.start));
-          calendar.unselect();
           updateSelectedDateHighlight();
         },
         datesSet: () => {
