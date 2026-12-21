@@ -45,6 +45,9 @@ and this project adheres to
   Right-clicking the checkbox shows a menu with every status, editing the dates,
   showing the task's date in the calendar, and deleting the task. The new
   setting **Handle task checkboxes in notes**, on by default, turns this off.
+- The same goes for the task lists of Dataview queries (`TASK` queries and
+  `dv.taskList`), in place of Dataview's own handling of their checkboxes, which
+  added the completion date to the last line of a task's body.
 
 ### Changed
 

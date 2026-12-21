@@ -18,7 +18,7 @@ export class TaskValidationError extends Error {
 export class StaleTaskError extends TaskValidationError {
   constructor() {
     super(
-      'The task has changed in the file. Try again once the calendar has refreshed.'
+      'The task has changed in the file. Try again once the view has refreshed.'
     );
     this.name = 'StaleTaskError';
   }

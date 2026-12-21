@@ -196,9 +196,11 @@ You can install Tasks Calendar either via
   time), and a recurring task gets its next instance. Unchecking a completed or
   cancelled task reopens it and removes that date. Right-clicking a checkbox
   shows a menu to set any status, edit the dates, show the task's date in the
-  calendar, or delete the task. This works in live preview and reading view, and
-  can be turned off with **Handle task checkboxes in notes** in the plugin
-  settings. Task lists of Dataview queries keep Dataview's own behavior.
+  calendar, or delete the task. This works in live preview and reading view,
+  including the task lists of Dataview queries (`TASK` queries and
+  `dv.taskList`), where it takes the place of Dataview's own handling of the
+  checkboxes. It can be turned off with **Handle task checkboxes in notes** in
+  the plugin settings.
 
 - **Recurring tasks** Add a `[recurrence:: <pattern>]` property to any task.
   When the task is marked as completed, a new incomplete task is automatically

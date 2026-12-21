@@ -20,7 +20,7 @@ export type TaskBlockProcessor = (
  */
 export interface TaskLocation {
   readonly file: TFile;
-  readonly taskLine: string;
+  readonly taskLine: string; // The line of the task, or one rebuilt from an index
   readonly hasBody: boolean;
   processBlock(processor: TaskBlockProcessor): Promise<void>;
 }
@@ -55,13 +55,32 @@ export function fileTaskLocation(
     file,
     taskLine,
     hasBody: findTaskBlockEnd(lines, line) > line,
-    processBlock: async processor => {
-      await processTaskBlock(app.vault, file, line, (current, bodyLines) => {
-        assertSameTask(current, taskLine);
-        return processor(current, bodyLines);
-      });
-    },
+    processBlock: processor =>
+      processTaskBlockInFile(
+        app,
+        file,
+        line,
+        getTaskLineText(taskLine) ?? '',
+        processor
+      ),
   };
+}
+
+/**
+ * Processes the task at `line` of `file` together with its body, once it has
+ * been verified that the line still holds the task with the given text.
+ */
+export async function processTaskBlockInFile(
+  app: App,
+  file: TFile,
+  line: number,
+  expectedTaskText: string,
+  processor: TaskBlockProcessor
+): Promise<void> {
+  await processTaskBlock(app.vault, file, line, (current, bodyLines) => {
+    assertTaskLineMatches(current, expectedTaskText);
+    return processor(current, bodyLines);
+  });
 }
 
 /**
