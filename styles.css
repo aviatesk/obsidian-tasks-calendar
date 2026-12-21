@@ -987,8 +987,12 @@
 
 .date-time-picker-calendar .fc-daygrid-day {
   min-height: auto;
-  height: 32px;
+  height: 48px;
   cursor: pointer;
+}
+
+.date-time-picker-calendar .fc-daygrid-day-events {
+  display: none;
 }
 
 .date-time-picker-calendar .fc-daygrid-day-frame {
@@ -1877,16 +1881,8 @@
   padding-top: 28px;
 }
 
-.is-mobile .date-time-picker-calendar .fc-daygrid-day {
-  height: 48px !important;
-}
-
 .is-mobile .date-time-picker-calendar .fc-daygrid-day-frame {
   min-height: 0 !important;
-}
-
-.is-mobile .date-time-picker-calendar .fc-daygrid-day-events {
-  display: none;
 }
 
 .is-mobile .date-time-picker-calendar .fc-daygrid-day-number {

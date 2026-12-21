@@ -51,6 +51,9 @@ and this project adheres to
 
 ### Changed
 
+- The date picker always shows six weeks with rows of the same height, so that
+  it keeps its size from month to month. The weeks of the desktop picker are
+  shorter, without the empty space below the day numbers.
 - The `completion`, `cancelled` and `deferred` dates of a task with a time
   include the time when the status was changed, such as
   `[completion:: 2026-12-21T14:35]`. All-day tasks keep the date alone.

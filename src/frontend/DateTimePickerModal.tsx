@@ -441,7 +441,6 @@ export const DateTimePickerModal: React.FC<DateTimePickerModalProps> = ({
           }, 0);
         },
         dayHeaderFormat: { weekday: 'narrow' },
-        fixedWeekCount: false,
       });
 
       calendar.render();
