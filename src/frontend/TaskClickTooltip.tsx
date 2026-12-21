@@ -17,6 +17,7 @@ import {
 import { DateTimePickerNativeModal } from './DateTimePickerModal';
 import { StatusPickerNativeModal } from './StatusPickerDropdown';
 import { TaskBody } from './TaskBody';
+import { TaskText } from './TaskText';
 import { displayText } from '../backend/display-text';
 import { formatStatus } from '../backend/status';
 import { getStatusIcon } from './statusIcon';
@@ -627,7 +628,16 @@ export const TaskClickTooltip: React.FC<TaskClickTooltipProps> = ({
           style={onUpdateText ? { cursor: 'pointer' } : undefined}
           title={onUpdateText ? 'Click to edit task text' : undefined}
         >
-          {displayText(currentCleanText) || taskText}
+          {currentCleanText ? (
+            <TaskText
+              app={app}
+              markdown={currentCleanText}
+              sourcePath={currentFilePath}
+              onOpenLink={onClose}
+            />
+          ) : (
+            taskText
+          )}
         </div>
         {onUpdateText && (
           <button

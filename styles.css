@@ -1504,6 +1504,14 @@
   background-color: var(--background-modifier-hover);
 }
 
+.task-click-tooltip-main-text-markdown > :first-child {
+  margin-top: 0;
+}
+
+.task-click-tooltip-main-text-markdown > :last-child {
+  margin-bottom: 0;
+}
+
 .task-click-tooltip-body {
   margin: 0 8px 12px;
   padding-left: 10px;

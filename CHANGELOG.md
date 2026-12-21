@@ -53,6 +53,9 @@ and this project adheres to
 - The date picker marks each day with dots for its incomplete, completed and
   other tasks of the active calendar, darker for more tasks, and shows the
   counts of the day last clicked below the calendar.
+- The text of a task in its details shows as Markdown, as in the note. Its links
+  open their note on a click and show a preview on a hover with Cmd or Ctrl,
+  while a click elsewhere on the text starts editing it as before.
 
 ### Changed
 
