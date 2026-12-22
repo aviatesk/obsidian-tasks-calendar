@@ -25,11 +25,7 @@ export interface ExternalSourceStyle {
   opacity: number;
 }
 
-interface ExternalSourceBase extends ExternalSourceStyle {
-  hidden?: boolean;
-}
-
-export interface FileExternalSource extends ExternalSourceBase {
+export interface FileExternalSource extends ExternalSourceStyle {
   path: string;
 }
 
@@ -37,7 +33,7 @@ export interface FileExternalSource extends ExternalSourceBase {
  * An ICS feed whose URL is kept in `app.secretStorage` under the ID `secret`,
  * so that the URL itself never lands in data.json.
  */
-export interface UrlExternalSource extends ExternalSourceBase {
+export interface UrlExternalSource extends ExternalSourceStyle {
   secret: string;
 }
 
@@ -82,7 +78,6 @@ export interface UserCalendarSettings {
   newTaskFilePaths?: string[]; // New setting for multiple task creation file paths
   prependTaskFilePaths?: string[]; // files of `newTaskFilePaths` that take new tasks at the top
   externalSources?: ExternalSource[]; // external calendar sources (ICS files or URLs)
-  tasksHidden?: boolean; // hide the tasks, showing only external sources
 }
 
 /**
@@ -104,7 +99,6 @@ export interface CalendarSettings {
   newTaskFilePaths: string[]; // New setting for multiple task creation file paths
   prependTaskFilePaths: string[]; // files of `newTaskFilePaths` that take new tasks at the top
   externalSources: ExternalSource[]; // external calendar sources (ICS files or URLs)
-  tasksHidden: boolean; // hide the tasks, showing only external sources
 }
 
 export type LogLevel = 'error' | 'warn' | 'log';
@@ -171,7 +165,6 @@ export const DEFAULT_CALENDAR_SETTINGS: CalendarSettings = {
   newTaskFilePaths: ['Tasks.md'], // Default file path for new tasks
   prependTaskFilePaths: [],
   externalSources: [],
-  tasksHidden: false,
 };
 
 export const DEFAULT_PLUGIN_SETTINGS: PluginSettings = {
@@ -219,8 +212,6 @@ export function toUserCalendarSettings(
     userSettings.startDateProperty = settings.startDateProperty;
   if (settings.newTaskFilePaths !== DEFAULT_CALENDAR_SETTINGS.newTaskFilePaths)
     userSettings.newTaskFilePaths = settings.newTaskFilePaths;
-  if (settings.tasksHidden !== DEFAULT_CALENDAR_SETTINGS.tasksHidden)
-    userSettings.tasksHidden = settings.tasksHidden;
 
   // For arrays and objects, we need to check if they're different
   if (

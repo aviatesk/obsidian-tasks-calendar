@@ -184,6 +184,7 @@ You can install Tasks Calendar either via
   destinations listed under **Task creation destinations** in the calendar
   settings. A file takes the task at its bottom, or at its top below the
   properties once you select its arrow. A folder takes a new note for each task.
+  The destination of the last task created on a device is selected at first.
 
 - **File property tasks** Add status and date properties to your frontmatter to
   treat entire notes as tasks. The file name will display as the task title on
@@ -236,7 +237,7 @@ You can install Tasks Calendar either via
 
   The footer then shows a colored toggle for the calendar's tasks and for each
   source next to the calendar selector. Click one to hide or show its events;
-  the calendar remembers the choice.
+  each device remembers its own choice.
 
   An ICS URL, such as the secret address of a Google Calendar, is kept in
   Obsidian's secret storage (**Settings → Keychain**) rather than in the

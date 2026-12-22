@@ -17,8 +17,14 @@ import {
   VIEW_TYPE,
   HOVER_LINK_SOURCE,
   FIRST_DAY,
+  externalSourceName,
   isUrlSource,
 } from './TasksCalendarSettings';
+import {
+  CalendarLocalState,
+  loadCalendarLocalState,
+  saveCalendarLocalState,
+} from './CalendarLocalState';
 import TasksCalendarPlugin from './main';
 import React from 'react';
 import {
@@ -755,6 +761,10 @@ export class TasksCalendarItemView extends ItemView {
       );
 
       this.refetchNowAndOnReindex(createdFilePath);
+      this.saveLocalState({
+        ...this.localState(),
+        lastDestination: targetPath,
+      });
       new Notice('Task created successfully');
       return true;
     } catch (error) {
@@ -910,7 +920,7 @@ export class TasksCalendarItemView extends ItemView {
   ) {
     void (async () => {
       let taskEvents: EventInput[] = [];
-      if (!this.settings.tasksHidden) {
+      if (!this.localState().tasksHidden) {
         const dataviewApi = this.plugin.dataviewApi;
         if (!dataviewApi) {
           this.logger.warn('Dataview plugin not available');
@@ -941,7 +951,18 @@ export class TasksCalendarItemView extends ItemView {
   }
 
   private visibleExternalSources() {
-    return this.settings.externalSources.filter(s => !s.hidden);
+    const { hiddenSources } = this.localState();
+    return this.settings.externalSources.filter(
+      s => !hiddenSources.includes(externalSourceName(s))
+    );
+  }
+
+  private localState(): CalendarLocalState {
+    return loadCalendarLocalState(this.app, this.settings.id);
+  }
+
+  private saveLocalState(state: CalendarLocalState) {
+    saveCalendarLocalState(this.app, this.settings.id, state);
   }
 
   private setupResizeObserver(calendarEl: HTMLElement) {
@@ -1034,6 +1055,7 @@ export class TasksCalendarItemView extends ItemView {
         return this.plugin.configManager.getCalendarsList();
       },
       activeCalendarId: this.settings.id,
+      localState: this.localState(),
       onCalendarChange: calendarId => {
         void this.plugin.configManager.setActiveCalendarId(calendarId);
 
@@ -1064,6 +1086,7 @@ export class TasksCalendarItemView extends ItemView {
       },
       onCalendarDelete: calendarId => {
         void this.plugin.configManager.deleteCalendar(calendarId);
+        saveCalendarLocalState(this.app, calendarId, null);
 
         this.settings = this.plugin.configManager.getCalendarSettings();
 
@@ -1077,6 +1100,13 @@ export class TasksCalendarItemView extends ItemView {
         void this.plugin.configManager.saveCalendarSettings(settings);
 
         // The footer shows the sources' colors and the calendar's name.
+        this.renderFooter();
+        if (this.calendar) {
+          this.calendar.refetchEvents();
+        }
+      },
+      onLocalStateChange: (state: CalendarLocalState) => {
+        this.saveLocalState(state);
         this.renderFooter();
         if (this.calendar) {
           this.calendar.refetchEvents();
@@ -1107,7 +1137,11 @@ export class TasksCalendarItemView extends ItemView {
         ? this.settings.newTaskFilePaths
         : ['Tasks.md'];
 
-    const defaultPath = availableDestinations[0];
+    const { lastDestination } = this.localState();
+    const defaultPath =
+      lastDestination && availableDestinations.includes(lastDestination)
+        ? lastDestination
+        : availableDestinations[0];
 
     this.activeTooltipModal = new TaskTooltipModal(this.app, {
       configManager: this.plugin.configManager,

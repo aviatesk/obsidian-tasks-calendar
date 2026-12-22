@@ -60,6 +60,8 @@ and this project adheres to
 - Each file among the task creation destinations of a calendar can take new
   tasks at its top, right below the properties, instead of its bottom: select
   the arrow of the file in the calendar settings to switch.
+- Creating a task selects the destination of the last task created on the
+  device, instead of the first destination.
 
 ### Changed
 

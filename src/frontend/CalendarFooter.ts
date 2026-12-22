@@ -4,6 +4,7 @@ import {
   externalSourceLabel,
   externalSourceName,
 } from '../TasksCalendarSettings';
+import type { CalendarLocalState } from '../CalendarLocalState';
 import { CalendarSettingsModal } from './CalendarSettingsModal';
 import { ConfirmModal } from './ConfirmModal';
 
@@ -12,10 +13,12 @@ export interface CalendarFooterCallbacks {
   getCalendarSettings: (calendarId: string) => CalendarSettings;
   getCalendarsList: () => { id: string; name: string }[];
   activeCalendarId: string;
+  localState: CalendarLocalState;
   onCalendarChange: (calendarId: string) => void;
   onCalendarAdd: () => void;
   onCalendarDelete: (calendarId: string) => void;
   onSettingsChange: (settings: CalendarSettings) => void;
+  onLocalStateChange: (state: CalendarLocalState) => void;
   onRefresh: () => void;
 }
 
@@ -140,27 +143,27 @@ export class CalendarFooter {
     );
     if (settings.externalSources.length === 0) return;
 
+    const state = this.callbacks.localState;
     const togglesEl = parentEl.createDiv({ cls: 'calendar-source-toggles' });
     this.createSourceToggle(togglesEl, {
       label: 'tasks',
       color: 'var(--interactive-accent)',
-      hidden: settings.tasksHidden,
+      hidden: state.tasksHidden,
       cls: 'is-tasks',
-      toggled: () => ({ ...settings, tasksHidden: !settings.tasksHidden }),
+      toggled: () => ({ ...state, tasksHidden: !state.tasksHidden }),
     });
     for (const source of settings.externalSources) {
       const name = externalSourceName(source);
+      const hidden = state.hiddenSources.includes(name);
       this.createSourceToggle(togglesEl, {
         label: externalSourceLabel(source),
         color: source.color,
-        hidden: source.hidden ?? false,
+        hidden,
         toggled: () => ({
-          ...settings,
-          externalSources: settings.externalSources.map(s => {
-            if (externalSourceName(s) !== name) return s;
-            const { hidden, ...shown } = s;
-            return hidden ? shown : { ...shown, hidden: true };
-          }),
+          ...state,
+          hiddenSources: hidden
+            ? state.hiddenSources.filter(n => n !== name)
+            : [...state.hiddenSources, name],
         }),
       });
     }
@@ -173,7 +176,7 @@ export class CalendarFooter {
       color: string;
       hidden: boolean;
       cls?: string;
-      toggled: () => CalendarSettings;
+      toggled: () => CalendarLocalState;
     }
   ): void {
     const button = parentEl.createEl('button', {
@@ -187,7 +190,7 @@ export class CalendarFooter {
       placement: 'top',
     });
     button.addEventListener('click', () => {
-      this.callbacks.onSettingsChange(opts.toggled());
+      this.callbacks.onLocalStateChange(opts.toggled());
     });
   }
 
