@@ -188,7 +188,11 @@ You can install Tasks Calendar either via
 
 - **File property tasks** Add status and date properties to your frontmatter to
   treat entire notes as tasks. The file name will display as the task title on
-  the calendar.
+  the calendar. To change the status of such a note as the calendar does, with
+  its `completion` or `cancelled` date, select **Set status** in the menu of the
+  note (right-click it in the file explorer, its tab or a base, several notes at
+  once included), or run **Set status of current note** from the command
+  palette, which also turns any note into a task.
 
 - **Editor helpers** On a task line, type `[` to trigger autocomplete for
   property names (`due`, `start`, `created`, `completion`, `cancelled`,

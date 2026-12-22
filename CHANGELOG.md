@@ -47,6 +47,11 @@ and this project adheres to
   setting **Handle task checkboxes in notes**, on by default, turns this off.
 - The same goes for the task lists of Dataview query views (`TASK` queries and
   `dv.taskList`).
+- The status of a note that is a task can be changed as the calendar changes it,
+  with its `completion` or `cancelled` date and the next instance of a recurring
+  note: from **Set status** in the menu of the note (the file explorer, its tab,
+  or a base, several notes at once included), or from the command **Set status
+  of current note**.
 - In the date picker, clicking the month's title opens the list of months, as
   the calendar's title does, to jump to another month.
 - The date picker marks each day with dots for its incomplete, completed and

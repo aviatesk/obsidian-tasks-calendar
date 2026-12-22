@@ -18,6 +18,7 @@ import type { TaskCheckboxHost } from './editor/TaskCheckboxActions';
 import { createTaskCheckboxExtension } from './editor/TaskCheckboxExtension';
 import { createTaskCheckboxPostProcessor } from './editor/TaskCheckboxPostProcessor';
 import { registerDataviewTaskCheckboxes } from './editor/DataviewTaskCheckbox';
+import { registerNoteStatusActions } from './editor/NoteStatusActions';
 import { createLogger, setLogLevel } from './logging';
 import { ConfigManager } from './ConfigManager';
 import { getDataviewApi } from './backend/dataview';
@@ -81,6 +82,7 @@ export default class TasksCalendarPlugin extends Plugin {
       createTaskCheckboxPostProcessor(checkboxHost)
     );
     registerDataviewTaskCheckboxes(this, checkboxHost);
+    registerNoteStatusActions(this, checkboxHost);
 
     this.app.workspace.onLayoutReady(() => {
       this.addRibbonIcon('lucide-calendar-check', 'Tasks calendar', () => {
