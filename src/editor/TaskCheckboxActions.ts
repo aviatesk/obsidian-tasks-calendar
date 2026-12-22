@@ -89,18 +89,14 @@ export function checkboxShowsTask(
 }
 
 /**
- * Changes the status of a task as the calendar does.
- *
- * Live preview keeps the checkbox when the status changes, and a cancelled
- * click on it reverts it once the event has been dispatched. So the checkbox
- * is set afterwards, checked for every status but an open one, as Obsidian
- * draws it.
+ * Changes the status of a task as the calendar does, and returns whether that
+ * succeeded.
  */
-async function setTaskStatus(
+export async function changeTaskStatus(
   host: TaskCheckboxHost,
-  { checkbox, location }: CheckboxTask,
+  location: TaskLocation,
   newStatus: string
-): Promise<void> {
+): Promise<boolean> {
   const { dateProperty, startDateProperty } =
     host.configManager.getCalendarSettings();
   try {
@@ -116,8 +112,25 @@ async function setTaskStatus(
     );
   } catch (error) {
     handleError(error, 'Failed to update task status', logger);
-    return;
+    return false;
   }
+  return true;
+}
+
+/**
+ * Changes the status of the task of a checkbox.
+ *
+ * Live preview keeps the checkbox when the status changes, and a cancelled
+ * click on it reverts it once the event has been dispatched. So the checkbox
+ * is set afterwards, checked for every status but an open one, as Obsidian
+ * draws it.
+ */
+async function setTaskStatus(
+  host: TaskCheckboxHost,
+  { checkbox, location }: CheckboxTask,
+  newStatus: string
+): Promise<void> {
+  if (!(await changeTaskStatus(host, location, newStatus))) return;
   window.setTimeout(() => {
     checkbox.checked = newStatus !== ' ';
   });

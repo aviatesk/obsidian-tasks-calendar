@@ -47,6 +47,8 @@ and this project adheres to
   setting **Handle task checkboxes in notes**, on by default, turns this off.
 - The same goes for the task lists of Dataview query views (`TASK` queries and
   `dv.taskList`).
+- The command **Set status of current task** changes the status of the task on
+  the line of the cursor in the same way.
 - The status of a note that is a task can be changed as the calendar changes it,
   with its `completion` or `cancelled` date and the next instance of a recurring
   note: from **Set status** in the menu of the note (the file explorer, its tab,

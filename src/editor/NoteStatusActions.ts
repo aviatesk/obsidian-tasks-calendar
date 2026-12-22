@@ -4,18 +4,14 @@ import {
   type MenuItem,
   Notice,
   type Plugin,
-  SuggestModal,
   type TAbstractFile,
   TFile,
-  setIcon,
 } from 'obsidian';
 import type { ConfigManager } from '../ConfigManager';
 import { updateTaskStatus } from '../backend/update';
-import {
-  DROPDOWN_STATUS_OPTIONS,
-  type TaskStatusOption,
-} from '../backend/status';
+import { DROPDOWN_STATUS_OPTIONS } from '../backend/status';
 import handleError from '../backend/error-handling';
+import { StatusSuggestModal } from '../frontend/StatusSuggestModal';
 import { getStatusIconName } from '../frontend/statusIcon';
 import { createLogger } from '../logging';
 
@@ -93,42 +89,13 @@ async function setNoteStatus(
   }
 }
 
-class NoteStatusModal extends SuggestModal<TaskStatusOption> {
-  private readonly currentStatus: string | undefined;
-
-  constructor(
-    private readonly host: NoteStatusHost,
-    private readonly files: TFile[]
-  ) {
-    super(host.app);
-    this.currentStatus = getCommonStatus(host.app, files);
-    this.setPlaceholder('Set the status of the note');
-  }
-
-  getSuggestions(query: string): TaskStatusOption[] {
-    const lowerQuery = query.toLowerCase();
-    return DROPDOWN_STATUS_OPTIONS.filter(option =>
-      option.label.toLowerCase().includes(lowerQuery)
-    );
-  }
-
-  renderSuggestion(option: TaskStatusOption, el: HTMLElement): void {
-    el.addClass('mod-complex');
-    const content = el.createDiv('suggestion-content');
-    content.createDiv({ cls: 'suggestion-title', text: option.label });
-    const aux = el.createDiv('suggestion-aux');
-    const icon = aux.createSpan('suggestion-flair');
-    setIcon(
-      icon,
-      option.value === this.currentStatus
-        ? 'check'
-        : getStatusIconName(option.value)
-    );
-  }
-
-  onChooseSuggestion(option: TaskStatusOption): void {
-    void setNoteStatus(this.host, this.files, option.value);
-  }
+function chooseNoteStatus(host: NoteStatusHost, files: TFile[]) {
+  new StatusSuggestModal(
+    host.app,
+    'Set the status of the note',
+    getCommonStatus(host.app, files),
+    status => void setNoteStatus(host, files, status)
+  ).open();
 }
 
 function addStatusMenu(menu: Menu, host: NoteStatusHost, files: TFile[]) {
@@ -137,7 +104,7 @@ function addStatusMenu(menu: Menu, host: NoteStatusHost, files: TFile[]) {
     item.setTitle('Set status').setIcon('circle-check').setSection('action');
     const submenu = (item as MenuItemWithSubmenu).setSubmenu?.();
     if (!submenu) {
-      item.onClick(() => new NoteStatusModal(host, files).open());
+      item.onClick(() => chooseNoteStatus(host, files));
       return;
     }
     for (const option of DROPDOWN_STATUS_OPTIONS) {
@@ -170,7 +137,7 @@ export function registerNoteStatusActions(
     checkCallback: checking => {
       const file = app.workspace.getActiveFile();
       if (!file || file.extension !== 'md') return false;
-      if (!checking) new NoteStatusModal(host, [file]).open();
+      if (!checking) chooseNoteStatus(host, [file]);
       return true;
     },
   });

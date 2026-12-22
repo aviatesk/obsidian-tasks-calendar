@@ -210,7 +210,9 @@ You can install Tasks Calendar either via
   including the task lists of Dataview queries (`TASK` queries and
   `dv.taskList`), where it takes the place of Dataview's own handling of the
   checkboxes. It can be turned off with **Handle task checkboxes in notes** in
-  the plugin settings.
+  the plugin settings. To set the status from the keyboard, run **Set status of
+  current task** from the command palette with the cursor on the line of the
+  task.
 
 - **Recurring tasks** Add a `[recurrence:: <pattern>]` property to any task.
   When the task is marked as completed, a new incomplete task is automatically
