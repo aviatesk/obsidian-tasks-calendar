@@ -54,6 +54,9 @@ and this project adheres to
   note: from **Set status** in the menu of the note (the file explorer, its tab,
   or a base, several notes at once included), or from the command **Set status
   of current note**.
+- The commands **Open calendar**, **Set status of current note** and **Set
+  status of current task** have icons, which Obsidian shows on the mobile
+  toolbars instead of a question mark.
 - In the date picker, clicking the month's title opens the list of months, as
   the calendar's title does, to jump to another month.
 - The date picker marks each day with dots for its incomplete, completed and

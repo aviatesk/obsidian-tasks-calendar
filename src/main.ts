@@ -49,6 +49,7 @@ export default class TasksCalendarPlugin extends Plugin {
     this.addCommand({
       id: 'open',
       name: 'Open calendar',
+      icon: 'lucide-calendar-check',
       callback: () => this.activateView(),
     });
 

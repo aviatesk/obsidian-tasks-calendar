@@ -134,6 +134,7 @@ export function registerNoteStatusActions(
   plugin.addCommand({
     id: 'set-note-status',
     name: 'Set status of current note',
+    icon: 'circle-check',
     checkCallback: checking => {
       const file = app.workspace.getActiveFile();
       if (!file || file.extension !== 'md') return false;

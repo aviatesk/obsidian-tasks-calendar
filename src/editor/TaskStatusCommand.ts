@@ -46,6 +46,7 @@ export function registerTaskStatusCommand(
   plugin.addCommand({
     id: 'set-task-status',
     name: 'Set status of current task',
+    icon: 'square-check',
     editorCheckCallback: (checking, editor, { file }) => {
       const { line } = editor.getCursor();
       if (!file || getTaskLineText(editor.getLine(line)) === undefined) {
