@@ -113,6 +113,9 @@ and this project adheres to
   (`%%…%%`), as Obsidian does.
 - A task created in a file that does not end with a newline starts a line of its
   own, instead of joining the file's last line.
+- In the list view with a dark theme, the headers of the days and the task under
+  the pointer are readable. Their backgrounds follow the theme, instead of being
+  light in every theme.
 
 ## [0.2.0]
 

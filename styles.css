@@ -809,6 +809,12 @@
   border-width: 5px;
 }
 
+.tasks-calendar-container .fc-list {
+  --fc-page-bg-color: var(--background-secondary);
+  --fc-neutral-bg-color: var(--background-modifier-hover);
+  --fc-list-event-hover-bg-color: var(--background-modifier-hover);
+}
+
 .fc-list-day-side-text {
   float: right;
   padding-right: 0px;
