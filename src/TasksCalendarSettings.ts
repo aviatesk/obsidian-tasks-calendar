@@ -123,25 +123,33 @@ export const DEFAULT_EVENT_PROPS: DefaultEventProps = {
 };
 
 /**
+ * Opaque, so that overlapping events do not show through, and distinct from
+ * both `--background-primary` and `--background-secondary`, as the calendar
+ * has no background of its own.
+ */
+const CLOSED_TASK_BACKGROUND =
+  'color-mix(in srgb, var(--background-secondary), var(--text-normal) 5%)';
+
+/**
  * Built-in default styles for well-known task statuses, applied before
  * any user-defined `eventPropsMap` overrides.
  */
 export const STATUS_DEFAULT_EVENT_PROPS: Record<string, EventProps> = {
   x: {
     textColor: 'var(--text-faint)',
-    backgroundColor: 'var(--background-secondary)',
+    backgroundColor: CLOSED_TASK_BACKGROUND,
     display: 'block',
     priority: -1,
   },
   X: {
     textColor: 'var(--text-faint)',
-    backgroundColor: 'var(--background-secondary)',
+    backgroundColor: CLOSED_TASK_BACKGROUND,
     display: 'block',
     priority: -1,
   },
   '-': {
     textColor: 'var(--text-faint)',
-    backgroundColor: 'var(--background-secondary)',
+    backgroundColor: CLOSED_TASK_BACKGROUND,
     display: 'block',
     priority: -2,
   },
@@ -160,7 +168,7 @@ export const DEFAULT_CALENDAR_SETTINGS: CalendarSettings = {
   includedTags: [],
   eventPropsMap: {
     // E.g., include completed status with a different style
-    // 'x': { textColor: 'var(--text-faint)', backgroundColor: 'var(--background-secondary)', display: 'block', priority: -1 },
+    // 'x': { textColor: 'var(--text-faint)', backgroundColor: CLOSED_TASK_BACKGROUND, display: 'block', priority: -1 },
   },
   newTaskFilePaths: ['Tasks.md'], // Default file path for new tasks
   prependTaskFilePaths: [],

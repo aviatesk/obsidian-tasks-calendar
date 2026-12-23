@@ -14,7 +14,6 @@
   height: 100% !important;
   min-height: 300px; /* Ensure minimum height */
   width: 100% !important;
-  background-color: var(--background-primary);
 }
 
 .tasks-calendar-container .fc-toolbar-title {
@@ -58,7 +57,6 @@
 }
 
 .tasks-calendar-container .fc-daygrid-day {
-  background-color: var(--background-primary);
   min-height: 120px;
 }
 
@@ -114,7 +112,6 @@
 }
 
 .tasks-calendar-container .fc-col-header-cell {
-  background-color: var(--background-secondary);
   color: var(--text-normal);
 }
 

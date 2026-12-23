@@ -85,6 +85,10 @@ and this project adheres to
   opacity, keeping their color, so that they recede as completed tasks do.
 - Titles of external events on light colors, such as yellow, are black instead
   of white, where white would be hard to read.
+- The calendar has no background of its own, but shows that of the pane it is
+  in, so that a translucent window shows through it in the sidebars as through
+  other views. Completed and cancelled tasks have a slightly stronger
+  background, which stands out in the sidebars too.
 
 ### Fixed
 
