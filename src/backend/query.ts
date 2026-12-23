@@ -109,8 +109,13 @@ function sourceFilter(
   return true;
 }
 
+/**
+ * `filePath` is that of the page, also for a task: when a note is renamed,
+ * Dataview leaves the old path in its tasks until it indexes the note again.
+ */
 function createEvent(
   source: STask | SMarkdownPage,
+  filePath: string,
   settings: CalendarSettings,
   isPage: boolean
 ) {
@@ -181,7 +186,6 @@ function createEvent(
   const hasBody =
     !isPage && (continuationLines.length > 0 || source.children?.length > 0);
   const cleanText = removeTagsAndProperties(taskText);
-  const filePath = source.path ? source.path : source.file.path;
   const recurrence = isPage
     ? (source.file.frontmatter?.recurrence as string | undefined)
     : (source['recurrence'] as string | undefined);
@@ -273,7 +277,7 @@ export default function getTasksAsEvents(
   dataviewApi.pages(query).forEach(rawPage => {
     const page = rawPage as SMarkdownPage;
     if (page && sourceFilter(page, settings, true)) {
-      const event = createEvent(page, settings, true);
+      const event = createEvent(page, page.file.path, settings, true);
       events.push(event);
       const ghost = maybeCreateGhostEvent(event, event.extendedProps);
       if (ghost) events.push(ghost);
@@ -282,7 +286,7 @@ export default function getTasksAsEvents(
       page.file.tasks
         .filter(task => sourceFilter(task, settings, false))
         .forEach(task => {
-          const event = createEvent(task, settings, false);
+          const event = createEvent(task, page.file.path, settings, false);
           events.push(event);
           const ghost = maybeCreateGhostEvent(event, event.extendedProps);
           if (ghost) events.push(ghost);

@@ -116,6 +116,8 @@ and this project adheres to
 - In the list view with a dark theme, the headers of the days and the task under
   the pointer are readable. Their backgrounds follow the theme, instead of being
   light in every theme.
+- After renaming or moving a note, its tasks open, and can be changed, from the
+  calendar at once, instead of only after the note was edited.
 
 ## [0.2.0]
 
