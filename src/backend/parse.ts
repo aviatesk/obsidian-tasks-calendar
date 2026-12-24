@@ -114,6 +114,18 @@ export function removeTagsAndProperties(text: string): string {
     .trim();
 }
 
+/** The value of a property in the text of a task without its checkbox. */
+export function getTextProperty(text: string, key: string): string | undefined {
+  return findProperty(splitIntoSegments(text), key)?.value;
+}
+
+function findProperty(
+  segments: TaskSegment[],
+  key: string
+): PropertySegment | undefined {
+  return segments.find(segment => isPropertyNamed(segment, key));
+}
+
 function findContentSegment(segments: TaskSegment[]): TextSegment | undefined {
   return segments.find(
     (segment): segment is TextSegment =>
@@ -250,7 +262,7 @@ export function getTaskProperty(
   task: ParsedTask,
   key: string
 ): string | undefined {
-  return task.segments.find(segment => isPropertyNamed(segment, key))?.value;
+  return findProperty(task.segments, key)?.value;
 }
 
 /**

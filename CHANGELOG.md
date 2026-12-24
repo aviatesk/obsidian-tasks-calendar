@@ -118,6 +118,9 @@ and this project adheres to
   light in every theme.
 - After renaming or moving a note, its tasks open, and can be changed, from the
   calendar at once, instead of only after the note was edited.
+- Tasks at midnight, such as `[due:: 2026-12-24T00:00]`, are tasks with a time.
+  The calendar showed them as all-day tasks, and removed their time when they
+  were moved or their dates were edited there.
 
 ## [0.2.0]
 

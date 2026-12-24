@@ -7,8 +7,9 @@ import {
   STATUS_DEFAULT_EVENT_PROPS,
 } from '../TasksCalendarSettings';
 import { DEFAULT_CALENDAR_SETTINGS } from '../TasksCalendarSettings';
+import { hasTime } from './date';
 import { displayText } from './display-text';
-import { removeTagsAndProperties } from './parse';
+import { getTextProperty, removeTagsAndProperties } from './parse';
 import { normalizeTag } from './tag';
 import { parseRecurrence, calculateNextDate } from './recurrence';
 
@@ -60,6 +61,24 @@ function getPageDate(
   const value = frontMatter[dateProperty];
   if (typeof value !== 'string') return undefined;
   return DateTime.fromISO(value);
+}
+
+/**
+ * Whether a date property has a time. A parsed date at midnight does not tell
+ * `2026-12-24T00:00` from `2026-12-24`, so that takes the property as written.
+ */
+function isTimed(
+  source: STask | SMarkdownPage,
+  property: string,
+  date: DateTime,
+  isPage: boolean
+): boolean {
+  if (date.hour !== 0 || date.minute !== 0 || date.second !== 0) return true;
+  return hasTime(
+    isPage
+      ? source.file.frontmatter?.[property]
+      : getTextProperty(source.text, property)
+  );
 }
 
 function sourceFilter(
@@ -129,9 +148,9 @@ function createEvent(
       ? getPageDate(source.file.frontmatter, dateProperty)
       : source[dateProperty]
   ) as DateTime;
+  const taskDateHasTime = isTimed(source, dateProperty, taskDate, isPage);
   let startDate = taskDate;
-  let allDay =
-    taskDate.hour == 0 && taskDate.minute == 0 && taskDate.second == 0;
+  let allDay = !taskDateHasTime;
 
   // Check if task has an end date
   let endDate = undefined;
@@ -142,14 +161,10 @@ function createEvent(
         : source[startDateProperty]
     ) as DateTime;
     startDate = taskStartDate;
-    endDate = taskDate;
-    if (allDay) {
-      allDay =
-        taskStartDate.hour == 0 &&
-        taskStartDate.minute == 0 &&
-        taskStartDate.second == 0;
-      if (allDay) endDate = taskDate.plus(ONE_DAY_DIFF);
-    }
+    allDay =
+      !taskDateHasTime &&
+      !isTimed(source, startDateProperty, taskStartDate, isPage);
+    endDate = allDay ? taskDate.plus(ONE_DAY_DIFF) : taskDate;
   }
 
   // apply event info
