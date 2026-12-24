@@ -1,23 +1,18 @@
 import { type App, Menu } from 'obsidian';
 import type { ConfigManager } from '../ConfigManager';
+import { archiveActionLabel, archiveTaskEditor } from '../backend/archive';
 import { changeTaskBlockStatus } from '../backend/update';
 import { deleteTaskBlock } from '../backend/delete';
 import { getTaskProperty, parseTask } from '../backend/parse';
-import { DROPDOWN_STATUS_OPTIONS } from '../backend/status';
+import { DROPDOWN_STATUS_OPTIONS, isClosedStatus } from '../backend/status';
 import handleError from '../backend/error-handling';
 import { ConfirmModal } from '../frontend/ConfirmModal';
 import { getStatusIconName } from '../frontend/statusIcon';
 import { createLogger } from '../logging';
 import { openTaskDatePicker, parseDateValue } from './DatePropertyClickHandler';
-import type { TaskLocation } from './TaskLocation';
+import { type TaskLocation, processTaskBlock } from './TaskLocation';
 
 const logger = createLogger('TaskCheckbox');
-
-/**
- * Statuses that a click on the checkbox reopens. A click on any other status
- * completes the task.
- */
-const CLOSED_STATUSES = new Set(['x', 'X', '-']);
 
 export interface TaskCheckboxHost {
   app: App;
@@ -100,21 +95,41 @@ export async function changeTaskStatus(
   const { dateProperty, startDateProperty } =
     host.configManager.getCalendarSettings();
   try {
-    await location.processBlock(
-      (taskLine, bodyLines) =>
-        changeTaskBlockStatus(
-          taskLine,
-          bodyLines,
-          newStatus,
-          dateProperty,
-          startDateProperty
-        ).lines
-    );
+    await processTaskBlock(location, (taskLine, bodyLines) => {
+      const changed = changeTaskBlockStatus(
+        taskLine,
+        bodyLines,
+        newStatus,
+        dateProperty,
+        startDateProperty
+      );
+      return [...changed.task, ...changed.nextInstance];
+    });
   } catch (error) {
     handleError(error, 'Failed to update task status', logger);
     return false;
   }
   return true;
+}
+
+/**
+ * Moves a task to the archive of its note, completing it if it is still open.
+ */
+export async function archiveTaskAt(
+  host: TaskCheckboxHost,
+  location: TaskLocation
+): Promise<void> {
+  const { configManager } = host;
+  const { dateProperty, startDateProperty } =
+    configManager.getCalendarSettings();
+  const heading = configManager.get('archiveHeading');
+  try {
+    await location.edit(
+      archiveTaskEditor({ heading, dateProperty, startDateProperty })
+    );
+  } catch (error) {
+    handleError(error, 'Failed to archive task', logger);
+  }
 }
 
 /**
@@ -141,7 +156,7 @@ async function setTaskStatus(
  */
 export function toggleTask(host: TaskCheckboxHost, task: CheckboxTask) {
   const { status } = parseTask(task.location.taskLine);
-  void setTaskStatus(host, task, CLOSED_STATUSES.has(status) ? ' ' : 'x');
+  void setTaskStatus(host, task, isClosedStatus(status) ? ' ' : 'x');
 }
 
 function confirmDeletion(app: App, location: TaskLocation) {
@@ -149,15 +164,15 @@ function confirmDeletion(app: App, location: TaskLocation) {
     ? 'Are you sure you want to delete this task and its details?'
     : 'Are you sure you want to delete this task?';
   new ConfirmModal(app, message, () => {
-    location
-      .processBlock(taskLine => deleteTaskBlock(taskLine))
-      .catch(error => handleError(error, 'Failed to delete task', logger));
+    processTaskBlock(location, taskLine => deleteTaskBlock(taskLine)).catch(
+      error => handleError(error, 'Failed to delete task', logger)
+    );
   }).open();
 }
 
 /**
  * Shows the actions of the calendar on a task: changing its status or its
- * dates, finding it in the calendar, and deleting it.
+ * dates, finding it in the calendar, archiving it, and deleting it.
  */
 export function showTaskMenu(
   host: TaskCheckboxHost,
@@ -208,6 +223,12 @@ export function showTaskMenu(
   }
 
   menu.addSeparator();
+  menu.addItem(item =>
+    item
+      .setTitle(archiveActionLabel(task.status))
+      .setIcon('archive')
+      .onClick(() => void archiveTaskAt(host, location))
+  );
   menu.addItem(item =>
     item
       .setTitle('Delete task')

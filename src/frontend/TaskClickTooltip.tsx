@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  Archive,
   FileText,
   Pencil,
   Calendar,
@@ -18,6 +19,7 @@ import { DateTimePickerNativeModal } from './DateTimePickerModal';
 import { StatusPickerNativeModal } from './StatusPickerDropdown';
 import { TaskBody } from './TaskBody';
 import { TaskText } from './TaskText';
+import { archiveActionLabel } from '../backend/archive';
 import { displayText } from '../backend/display-text';
 import { formatStatus } from '../backend/status';
 import { getStatusIcon } from './statusIcon';
@@ -57,6 +59,7 @@ export interface TaskClickTooltipProps {
     line?: number
   ) => void;
   onDeleteTask?: (filePath: string, line?: number) => Promise<boolean>;
+  onArchiveTask?: (filePath: string, line: number) => Promise<boolean>;
   recurrence?: string;
   hasBody?: boolean;
   onUpdateRecurrence?: (newPattern: string) => void;
@@ -93,6 +96,7 @@ export const TaskClickTooltip: React.FC<TaskClickTooltipProps> = ({
   onUpdateText,
   onHoverLink,
   onDeleteTask,
+  onArchiveTask,
   recurrence,
   hasBody = false,
   onUpdateRecurrence,
@@ -131,6 +135,7 @@ export const TaskClickTooltip: React.FC<TaskClickTooltipProps> = ({
   const [currentFilePath, setCurrentFilePath] = useState<string>(filePath);
   const fileName = currentFilePath.split('/').pop() || currentFilePath;
 
+  const [isArchiving, setIsArchiving] = useState<boolean>(false);
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState<boolean>(false);
 
@@ -508,6 +513,17 @@ export const TaskClickTooltip: React.FC<TaskClickTooltipProps> = ({
     );
   };
 
+  const handleArchiveClick = async () => {
+    if (!onArchiveTask || line === undefined) return;
+
+    setIsArchiving(true);
+    if (await onArchiveTask(currentFilePath, line)) {
+      onClose();
+    } else {
+      setIsArchiving(false);
+    }
+  };
+
   const handleDeleteClick = () => {
     setShowDeleteConfirm(true);
   };
@@ -685,6 +701,16 @@ export const TaskClickTooltip: React.FC<TaskClickTooltipProps> = ({
             >
               <Pencil size={14} />
             </button>
+            {onArchiveTask && (
+              <button
+                className="task-click-tooltip-title-action"
+                onClick={() => void handleArchiveClick()}
+                title={archiveActionLabel(currentStatus)}
+                disabled={isEditing || isArchiving}
+              >
+                <Archive size={14} />
+              </button>
+            )}
             {onDeleteTask && (
               <button
                 className="task-click-tooltip-title-action task-click-tooltip-title-action-delete"

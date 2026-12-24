@@ -80,6 +80,32 @@ export function findTaskBlockEnd(lines: string[], line: number): number {
 }
 
 /**
+ * Moves the lines of a task and its body out of the blockquote and the list
+ * item that the task is in, to the top level of a note. Lines that share the
+ * indentation of the task keep the rest of theirs as it is.
+ */
+export function outdentTaskBlock(blockLines: string[]): string[] {
+  const quoteDepth = getQuoteDepth(blockLines[0]);
+  const quotePrefix = new RegExp(`^(?:[ \\t]*>){${quoteDepth}} ?`);
+  const unquotedLines =
+    quoteDepth > 0
+      ? blockLines.map(line => line.replace(quotePrefix, ''))
+      : blockLines;
+  const indentation = /^[ \t]*/.exec(unquotedLines[0])?.[0] ?? '';
+  if (!indentation) return unquotedLines;
+  const indentationWidth = layoutLine(indentation, 0)?.indentationWidth ?? 0;
+  return unquotedLines.map(line => {
+    if (line.startsWith(indentation)) return line.slice(indentation.length);
+    const layout = layoutLine(line, 0);
+    if (!layout || isBlank(layout)) return '';
+    return (
+      ' '.repeat(Math.max(0, layout.indentationWidth - indentationWidth)) +
+      layout.content
+    );
+  });
+}
+
+/**
  * Returns the body of the task starting at `line` as Markdown, without the
  * blockquote markers and the indentation that the body lines have in common.
  */

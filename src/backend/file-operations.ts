@@ -72,17 +72,44 @@ export async function processFileLine(
 }
 
 /**
- * Process a task together with its body within a single `vault.process()`
- * call (atomic operation).
- *
- * The processor receives the task line and its body lines, and returns the
- * lines that replace the whole block.
+ * A change to the lines of a note: `lines` replace those from `from` up to,
+ * but not including, `to`. With `from` equal to `to`, they are inserted.
  */
-export async function processTaskBlock(
+export interface LineEdit {
+  from: number;
+  to: number;
+  lines: string[];
+}
+
+/**
+ * Returns the edits that a change to the task at `line` of `lines` makes. The
+ * edits all refer to `lines` as they are, and must not touch each other.
+ */
+export type TaskEditor = (lines: string[], line: number) => LineEdit[];
+
+export type TaskBlockProcessor = (
+  taskLine: string,
+  bodyLines: string[]
+) => string[];
+
+function applyLineEdits(lines: string[], edits: LineEdit[]): string[] {
+  const updated = [...lines];
+  const fromLast = [...edits].sort((a, b) => b.from - a.from);
+  for (const { from, to, lines: newLines } of fromLast) {
+    updated.splice(from, to - from, ...newLines);
+  }
+  return updated;
+}
+
+/**
+ * Edits a file around the task at `line` within a single `vault.process()`
+ * call (atomic operation).
+ */
+export async function editTask(
   vault: Vault,
   file: TFile,
   line: number,
-  processor: (taskLine: string, bodyLines: string[]) => string[]
+  editor: TaskEditor
 ): Promise<{ changed: boolean }> {
   const result = { changed: false };
 
@@ -93,23 +120,40 @@ export async function processTaskBlock(
       throw new FileOperationError(`Invalid line number: ${line}`);
     }
 
-    const blockEnd = findTaskBlockEnd(lines, line);
-    const original = lines.slice(line, blockEnd + 1);
-
-    // The processor function may throw TaskValidationError
-    const updated = processor(original[0], original.slice(1));
-
-    result.changed =
-      original.length !== updated.length ||
-      original.some((originalLine, i) => originalLine !== updated[i]);
-
-    if (!result.changed) return content;
-
-    lines.splice(line, original.length, ...updated);
-    return lines.join('\n');
+    // The editor function may throw TaskValidationError
+    const updated = applyLineEdits(lines, editor(lines, line)).join('\n');
+    result.changed = updated !== content;
+    return updated;
   });
 
   return result;
+}
+
+/**
+ * Makes an editor out of a processor, which receives the task line and its
+ * body lines, and returns the lines that replace the whole block.
+ */
+export function taskBlockEditor(processor: TaskBlockProcessor): TaskEditor {
+  return (lines, line) => {
+    const to = findTaskBlockEnd(lines, line) + 1;
+    return [
+      {
+        from: line,
+        to,
+        lines: processor(lines[line], lines.slice(line + 1, to)),
+      },
+    ];
+  };
+}
+
+/** Processes a task together with its body, as `editTask` does. */
+export function processTaskBlock(
+  vault: Vault,
+  file: TFile,
+  line: number,
+  processor: TaskBlockProcessor
+): Promise<{ changed: boolean }> {
+  return editTask(vault, file, line, taskBlockEditor(processor));
 }
 
 export type InsertPosition = 'append' | 'prepend';

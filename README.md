@@ -206,13 +206,22 @@ You can install Tasks Calendar either via
   time), and a recurring task gets its next instance. Unchecking a completed or
   cancelled task reopens it and removes that date. Right-clicking a checkbox
   shows a menu to set any status, edit the dates, show the task's date in the
-  calendar, or delete the task. This works in live preview and reading view,
-  including the task lists of Dataview queries (`TASK` queries and
+  calendar, archive the task, or delete it. This works in live preview and
+  reading view, including the task lists of Dataview queries (`TASK` queries and
   `dv.taskList`), where it takes the place of Dataview's own handling of the
   checkboxes. It can be turned off with **Handle task checkboxes in notes** in
   the plugin settings. To set the status from the keyboard, run **Set status of
   current task** from the command palette with the cursor on the line of the
   task.
+
+- **Archiving tasks** Archiving a task moves it, together with the lines below
+  it that belong to it, to the end of the section under the `# Archived` heading
+  of its note, which is added at the end of the note if it is missing. A task
+  that is still open is completed first, and the next instance of a recurring
+  task stays where the task was. Run **Archive current task** from the command
+  palette with the cursor on the line of the task, or select the archive action
+  in the menu of its checkbox or in its details in the calendar. **Archive
+  heading** in the plugin settings changes the heading.
 
 - **Recurring tasks** Add a `[recurrence:: <pattern>]` property to any task.
   When the task is marked as completed, a new incomplete task is automatically

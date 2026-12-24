@@ -1,5 +1,9 @@
 import { App, PluginSettingTab, Setting } from 'obsidian';
-import type { LogLevel } from './TasksCalendarSettings';
+import {
+  DEFAULT_PLUGIN_SETTINGS,
+  type LogLevel,
+} from './TasksCalendarSettings';
+import { parseHeadingText } from './backend/archive';
 import TasksCalendarPlugin from './main';
 
 export class SettingTab extends PluginSettingTab {
@@ -37,6 +41,22 @@ export class SettingTab extends PluginSettingTab {
           .setValue(this.plugin.configManager.get('handleNoteCheckboxes'))
           .onChange(async value => {
             await this.plugin.configManager.set('handleNoteCheckboxes', value);
+          })
+      );
+
+    new Setting(containerEl)
+      .setName('Archive heading')
+      .setDesc(
+        'Archiving a task moves it to the end of the section under this heading in its note. The heading is added at the end of the note if it is missing.'
+      )
+      .addText(text =>
+        text
+          .setPlaceholder(DEFAULT_PLUGIN_SETTINGS.archiveHeading)
+          .setValue(this.plugin.configManager.get('archiveHeading'))
+          .onChange(async value => {
+            const heading = parseHeadingText(value);
+            if (!heading) return;
+            await this.plugin.configManager.set('archiveHeading', heading);
           })
       );
 

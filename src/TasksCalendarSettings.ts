@@ -108,6 +108,7 @@ export interface PluginSettings {
   calendars: CalendarSettings[];
   autoOpenOnStartup: boolean;
   handleNoteCheckboxes: boolean; // handle the task checkboxes in notes as the calendar does
+  archiveHeading: string; // text of the heading that archived tasks go under
   logLevel: LogLevel;
 }
 
@@ -180,6 +181,7 @@ export const DEFAULT_PLUGIN_SETTINGS: PluginSettings = {
   calendars: [DEFAULT_CALENDAR_SETTINGS],
   autoOpenOnStartup: true,
   handleNoteCheckboxes: true,
+  archiveHeading: 'Archived',
   logLevel: 'warn',
 };
 

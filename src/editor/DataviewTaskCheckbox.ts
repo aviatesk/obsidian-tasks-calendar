@@ -6,11 +6,7 @@ import {
   showTaskMenu,
   toggleTask,
 } from './TaskCheckboxActions';
-import {
-  type TaskLocation,
-  type TaskBlockProcessor,
-  processTaskBlockInFile,
-} from './TaskLocation';
+import { type TaskLocation, editTaskInFile } from './TaskLocation';
 
 const REINDEX_WAIT_MS = 5000;
 
@@ -103,9 +99,9 @@ function dataviewTaskLocation(
     file,
     taskLine: `- [${item.status}] ${taskText}`,
     hasBody: item.text.includes('\n') || item.children.length > 0,
-    processBlock: async (processor: TaskBlockProcessor) => {
+    edit: async editor => {
       try {
-        await processTaskBlockInFile(app, file, item.line, taskText, processor);
+        await editTaskInFile(app, file, item.line, taskText, editor);
       } catch (error) {
         app.workspace.trigger('dataview:refresh-views');
         throw error;

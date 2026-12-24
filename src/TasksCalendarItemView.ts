@@ -44,6 +44,7 @@ import updateTaskDates, {
   UpdateStatusResult,
 } from './backend/update';
 import { createTask } from './backend/create';
+import { archiveTask } from './backend/archive';
 import { deleteTask } from './backend/delete';
 import handleError, { StaleTaskError } from './backend/error-handling';
 import { ExternalSourceReader } from './backend/external-sources';
@@ -513,6 +514,11 @@ export class TasksCalendarItemView extends ItemView {
       onDeleteTask: (taskFilePath: string, line?: number) => {
         return this.handleTaskDeletion(taskFilePath, line, expectedTaskText);
       },
+      onArchiveTask:
+        isGhost || props.line === undefined
+          ? undefined
+          : (taskFilePath: string, line: number) =>
+              this.handleTaskArchiving(taskFilePath, line, expectedTaskText),
       onHoverLink: this.onHoverLink,
     });
 
@@ -871,6 +877,33 @@ export class TasksCalendarItemView extends ItemView {
       this.handleTaskError(error, 'Failed to delete task', filePath);
       return false;
     }
+  }
+
+  private async handleTaskArchiving(
+    filePath: string,
+    line: number,
+    expectedTaskText: string
+  ): Promise<boolean> {
+    const file = this.app.vault.getFileByPath(filePath);
+    if (!file) {
+      this.logger.warn(`File not found: ${filePath}`);
+      new Notice(`File not found: ${filePath}`);
+      return false;
+    }
+
+    try {
+      await archiveTask(this.app, file, line, expectedTaskText, {
+        heading: this.plugin.configManager.get('archiveHeading'),
+        dateProperty: this.settings.dateProperty,
+        startDateProperty: this.settings.startDateProperty,
+      });
+    } catch (error) {
+      this.handleTaskError(error, 'Failed to archive task', filePath);
+      return false;
+    }
+    new Notice('Task archived successfully');
+    this.refetchNowAndOnReindex(filePath);
+    return true;
   }
 
   private handleTaskError(error: unknown, context: string, filePath: string) {

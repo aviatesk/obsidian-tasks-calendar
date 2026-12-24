@@ -11,6 +11,7 @@ import {
   toUserCalendarSettings,
 } from './TasksCalendarSettings';
 import { createLogger, type Logger } from './logging';
+import { parseHeadingText } from './backend/archive';
 
 export type ConfigChangeListener<K extends keyof PluginSettings> = (
   key: K,
@@ -50,6 +51,7 @@ export class ConfigManager {
         calendars: settings.calendars.map(toUserCalendarSettings),
         autoOpenOnStartup: settings.autoOpenOnStartup,
         handleNoteCheckboxes: settings.handleNoteCheckboxes,
+        archiveHeading: settings.archiveHeading,
         logLevel: settings.logLevel,
       };
       await saveData(dataToSave);
@@ -132,6 +134,11 @@ export class ConfigManager {
         ? data.handleNoteCheckboxes
         : DEFAULT_PLUGIN_SETTINGS.handleNoteCheckboxes;
 
+    const archiveHeading =
+      (typeof data.archiveHeading === 'string' &&
+        parseHeadingText(data.archiveHeading)) ||
+      DEFAULT_PLUGIN_SETTINGS.archiveHeading;
+
     const logLevel = ConfigManager.isLogLevel(data.logLevel)
       ? data.logLevel
       : DEFAULT_PLUGIN_SETTINGS.logLevel;
@@ -141,6 +148,7 @@ export class ConfigManager {
       calendars,
       autoOpenOnStartup,
       handleNoteCheckboxes,
+      archiveHeading,
       logLevel,
     };
   }

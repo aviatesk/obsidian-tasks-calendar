@@ -179,20 +179,20 @@ async function updateInlineTaskStatus(
       dateProperty,
       startDateProperty
     );
-    result.recurringTaskCreated = changed.recurringTaskCreated;
-    return changed.lines;
+    result.recurringTaskCreated = changed.nextInstance.length > 0;
+    return [...changed.task, ...changed.nextInstance];
   });
 }
 
 export interface StatusChangedBlock {
-  lines: string[];
-  recurringTaskCreated: boolean;
+  task: string[]; // The line of the task and its body lines
+  nextInstance: string[]; // Those of the next instance, empty if there is none
 }
 
 /**
  * Changes the status of a task written in a list, given its line and its
- * body lines. When a recurring task is completed, the returned lines are
- * followed by the next instance, which gets its own copy of the body.
+ * body lines. When a recurring task is completed, it gets a next instance,
+ * which has its own copy of the body.
  */
 export function changeTaskBlockStatus(
   taskLine: string,
@@ -215,12 +215,9 @@ export function changeTaskBlockStatus(
       )
     : null;
 
-  if (!newTaskLine) {
-    return { lines: [updatedLine, ...bodyLines], recurringTaskCreated: false };
-  }
   return {
-    lines: [updatedLine, ...bodyLines, newTaskLine, ...bodyLines],
-    recurringTaskCreated: true,
+    task: [updatedLine, ...bodyLines],
+    nextInstance: newTaskLine ? [newTaskLine, ...bodyLines] : [],
   };
 }
 

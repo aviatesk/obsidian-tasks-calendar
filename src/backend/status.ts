@@ -38,6 +38,15 @@ export const DROPDOWN_STATUS_OPTIONS = STATUS_OPTIONS.filter(
     STATUS_OPTIONS.findIndex(o => o.label === option.label) === index
 );
 
+const CLOSED_STATUSES = new Set(['x', 'X', '-']);
+
+/**
+ * Whether a task with this status is completed or cancelled
+ */
+export function isClosedStatus(status: string): boolean {
+  return CLOSED_STATUSES.has(status);
+}
+
 /**
  * Convert status character to display name
  */
