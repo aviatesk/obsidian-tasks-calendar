@@ -43,7 +43,7 @@ import updateTaskDates, {
   updateTaskProperty,
   UpdateStatusResult,
 } from './backend/update';
-import { createTask } from './backend/create';
+import { type NewTask, createTask } from './backend/create';
 import { archiveTask } from './backend/archive';
 import { deleteTask } from './backend/delete';
 import handleError, { StaleTaskError } from './backend/error-handling';
@@ -738,29 +738,19 @@ export class TasksCalendarItemView extends ItemView {
   }
 
   private async handleTaskCreation(
-    taskText: string,
-    startDate: Date | null,
-    endDate: Date | null,
-    isAllDay: boolean,
-    status: string,
+    task: NewTask,
     targetPath: string
   ): Promise<boolean> {
-    if (!taskText.trim()) {
-      new Notice('Task text cannot be empty');
-      return false;
-    }
-
     try {
       const createdFilePath = await createTask(
         this.app,
         targetPath,
-        taskText,
-        status,
-        startDate,
-        endDate,
-        isAllDay,
-        this.settings.startDateProperty,
-        this.settings.dateProperty,
+        task,
+        {
+          dateProperty: this.settings.dateProperty,
+          startDateProperty: this.settings.startDateProperty,
+          addCreatedDate: this.plugin.configManager.get('addCreatedDate'),
+        },
         this.settings.prependTaskFilePaths.includes(targetPath)
           ? 'prepend'
           : 'append'
@@ -1191,15 +1181,8 @@ export class TasksCalendarItemView extends ItemView {
       isCreateMode: true,
       selectedDate: date,
       availableDestinations: availableDestinations,
-      onCreateTask: (text, startDate, endDate, isAllDay, status, targetPath) =>
-        this.handleTaskCreation(
-          text,
-          startDate,
-          endDate,
-          isAllDay,
-          status,
-          targetPath
-        ),
+      onCreateTask: (task, targetPath) =>
+        this.handleTaskCreation(task, targetPath),
       onUpdateDates: () => {},
       onUpdateStatus: () => {},
       onHoverLink: this.onHoverLink,

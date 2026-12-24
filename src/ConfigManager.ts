@@ -51,6 +51,7 @@ export class ConfigManager {
         calendars: settings.calendars.map(toUserCalendarSettings),
         autoOpenOnStartup: settings.autoOpenOnStartup,
         handleNoteCheckboxes: settings.handleNoteCheckboxes,
+        addCreatedDate: settings.addCreatedDate,
         archiveHeading: settings.archiveHeading,
         logLevel: settings.logLevel,
       };
@@ -134,6 +135,11 @@ export class ConfigManager {
         ? data.handleNoteCheckboxes
         : DEFAULT_PLUGIN_SETTINGS.handleNoteCheckboxes;
 
+    const addCreatedDate =
+      typeof data.addCreatedDate === 'boolean'
+        ? data.addCreatedDate
+        : DEFAULT_PLUGIN_SETTINGS.addCreatedDate;
+
     const archiveHeading =
       (typeof data.archiveHeading === 'string' &&
         parseHeadingText(data.archiveHeading)) ||
@@ -148,6 +154,7 @@ export class ConfigManager {
       calendars,
       autoOpenOnStartup,
       handleNoteCheckboxes,
+      addCreatedDate,
       archiveHeading,
       logLevel,
     };

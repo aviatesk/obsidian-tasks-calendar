@@ -45,6 +45,19 @@ export class SettingTab extends PluginSettingTab {
       );
 
     new Setting(containerEl)
+      .setName('Add created date to new tasks')
+      .setDesc(
+        'Tasks created from the calendar or at the cursor get a "created" date. A task that is a note of its own does not.'
+      )
+      .addToggle(toggle =>
+        toggle
+          .setValue(this.plugin.configManager.get('addCreatedDate'))
+          .onChange(async value => {
+            await this.plugin.configManager.set('addCreatedDate', value);
+          })
+      );
+
+    new Setting(containerEl)
       .setName('Archive heading')
       .setDesc(
         'Archiving a task moves it to the end of the section under this heading in its note. The heading is added at the end of the note if it is missing.'

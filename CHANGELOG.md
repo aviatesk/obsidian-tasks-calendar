@@ -49,6 +49,10 @@ and this project adheres to
   `dv.taskList`).
 - The command **Set status of current task** changes the status of the task on
   the line of the cursor in the same way.
+- The command **Add task at cursor** asks for a task as a click on a date of the
+  calendar does, with today as the date, and adds it to the note at the cursor.
+- New tasks get a `created` date, whether created from the calendar or at the
+  cursor. The new setting **Add created date to new tasks** turns this off.
 - Tasks can be archived: the command **Archive current task**, the menu of a
   task's checkbox and the task's details in the calendar move a task with its
   body to the end of the section under the `# Archived` heading of its note,

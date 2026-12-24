@@ -108,6 +108,7 @@ export interface PluginSettings {
   calendars: CalendarSettings[];
   autoOpenOnStartup: boolean;
   handleNoteCheckboxes: boolean; // handle the task checkboxes in notes as the calendar does
+  addCreatedDate: boolean; // add a `created` date to new tasks in lists
   archiveHeading: string; // text of the heading that archived tasks go under
   logLevel: LogLevel;
 }
@@ -181,6 +182,7 @@ export const DEFAULT_PLUGIN_SETTINGS: PluginSettings = {
   calendars: [DEFAULT_CALENDAR_SETTINGS],
   autoOpenOnStartup: true,
   handleNoteCheckboxes: true,
+  addCreatedDate: true,
   archiveHeading: 'Archived',
   logLevel: 'warn',
 };

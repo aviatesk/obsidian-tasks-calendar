@@ -19,6 +19,7 @@ import { createTaskCheckboxExtension } from './editor/TaskCheckboxExtension';
 import { createTaskCheckboxPostProcessor } from './editor/TaskCheckboxPostProcessor';
 import { registerDataviewTaskCheckboxes } from './editor/DataviewTaskCheckbox';
 import { registerNoteStatusActions } from './editor/NoteStatusActions';
+import { registerAddTaskCommand } from './editor/AddTaskCommand';
 import { registerTaskCommands } from './editor/TaskCommands';
 import { createLogger, setLogLevel } from './logging';
 import { ConfigManager } from './ConfigManager';
@@ -84,6 +85,7 @@ export default class TasksCalendarPlugin extends Plugin {
       createTaskCheckboxPostProcessor(checkboxHost)
     );
     registerDataviewTaskCheckboxes(this, checkboxHost);
+    registerAddTaskCommand(this, checkboxHost);
     registerTaskCommands(this, checkboxHost);
     registerNoteStatusActions(this, checkboxHost);
 

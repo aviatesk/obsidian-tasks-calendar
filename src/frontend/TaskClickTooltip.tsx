@@ -20,6 +20,7 @@ import { StatusPickerNativeModal } from './StatusPickerDropdown';
 import { TaskBody } from './TaskBody';
 import { TaskText } from './TaskText';
 import { archiveActionLabel } from '../backend/archive';
+import type { NewTask } from '../backend/create';
 import { displayText } from '../backend/display-text';
 import { formatStatus } from '../backend/status';
 import { getStatusIcon } from './statusIcon';
@@ -66,15 +67,9 @@ export interface TaskClickTooltipProps {
   onUpdateProperty?: (propertyName: string, newValue: string) => void;
   isCreateMode?: boolean;
   selectedDate?: Date;
-  onCreateTask?: (
-    text: string,
-    startDate: Date | null,
-    endDate: Date | null,
-    isAllDay: boolean,
-    status: string,
-    targetPath: string
-  ) => Promise<boolean>;
+  onCreateTask?: (task: NewTask, targetPath: string) => Promise<boolean>;
   availableDestinations?: string[];
+  createsAtCursor?: boolean; // Creates the task at the cursor in `filePath`
 }
 
 export const TaskClickTooltip: React.FC<TaskClickTooltipProps> = ({
@@ -105,6 +100,7 @@ export const TaskClickTooltip: React.FC<TaskClickTooltipProps> = ({
   selectedDate,
   onCreateTask,
   availableDestinations = DEFAULT_CALENDAR_SETTINGS.newTaskFilePaths,
+  createsAtCursor = false,
 }) => {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const cancelButtonRef = useRef<HTMLButtonElement>(null);
@@ -202,15 +198,14 @@ export const TaskClickTooltip: React.FC<TaskClickTooltipProps> = ({
     if (isCreateMode && onCreateTask) {
       setIsSaving(true);
 
-      const startDateObj = startDate ? new Date(startDate) : null;
-      const endDateObj = endDate ? new Date(endDate) : null;
-
       const success = await onCreateTask(
-        editedText,
-        startDateObj,
-        endDateObj,
-        isAllDay,
-        currentStatus,
+        {
+          text: editedText,
+          status: currentStatus,
+          startDate: startDate ? new Date(startDate) : null,
+          endDate: endDate ? new Date(endDate) : null,
+          isAllDay,
+        },
         selectedDestination
       );
 
@@ -785,7 +780,11 @@ export const TaskClickTooltip: React.FC<TaskClickTooltipProps> = ({
                 size={18}
                 className="task-click-tooltip-icon-small task-click-tooltip-icon-info"
               />
-              {availableDestinations.length <= 1 ? (
+              {createsAtCursor ? (
+                <span className="task-click-tooltip-info-text">
+                  Will be created at the cursor in {filePath}
+                </span>
+              ) : availableDestinations.length <= 1 ? (
                 <span className="task-click-tooltip-info-text">
                   Will be created in {selectedDestination}{' '}
                   {selectedDestination.endsWith('/')

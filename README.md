@@ -186,6 +186,15 @@ You can install Tasks Calendar either via
   properties once you select its arrow. A folder takes a new note for each task.
   The destination of the last task created on a device is selected at first.
 
+  To write a task in the note you are editing, run **Add task at cursor**: it
+  asks for the same details, with today as the date, and puts the task on the
+  line of the cursor if that is blank or an empty list item, or else on a new
+  line below. Select the date to pick another one, a time or a range.
+
+  Tasks created either way get a `created` date, such as
+  `[created:: 2026-12-24]`, unless you turn off **Add created date to new
+  tasks** in the plugin settings. Notes created for a task do not get one.
+
 - **File property tasks** Add status and date properties to your frontmatter to
   treat entire notes as tasks. The file name will display as the task title on
   the calendar. To change the status of such a note as the calendar does, with
