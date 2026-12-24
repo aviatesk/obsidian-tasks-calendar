@@ -6,6 +6,7 @@ import interactionPlugin from '@fullcalendar/interaction';
 import { CalendarDays, Clock, X } from 'lucide-react';
 import { FIRST_DAY } from '../TasksCalendarSettings';
 import type { ConfigManager } from '../ConfigManager';
+import { MINUTE_STEP, nearestTimeStep } from '../backend/date';
 import {
   type DayTaskCountMap,
   TASK_CATEGORIES,
@@ -84,6 +85,7 @@ export const DateTimePickerModal: React.FC<DateTimePickerModalProps> = ({
       ? initialEndDate.getMinutes().toString().padStart(2, '0')
       : minutes
   );
+  const hasTime = useRef<boolean>(!initialIsAllDay);
 
   // Refs
   const calendarRef = useRef<HTMLDivElement>(null);
@@ -179,9 +181,19 @@ export const DateTimePickerModal: React.FC<DateTimePickerModalProps> = ({
     [handleDataChange]
   );
 
-  // Handle all-day toggle
+  // Handle all-day toggle. A task without a time starts from the current one.
   const handleAllDayToggle = useCallback(
     (newIsAllDay: boolean) => {
+      if (!newIsAllDay && !hasTime.current) {
+        const { hour, minute } = nearestTimeStep(new Date());
+        const paddedHour = hour.toString().padStart(2, '0');
+        const paddedMinute = minute.toString().padStart(2, '0');
+        setHours(paddedHour);
+        setMinutes(paddedMinute);
+        setEndHours(paddedHour);
+        setEndMinutes(paddedMinute);
+        hasTime.current = true;
+      }
       setIsAllDay(newIsAllDay);
       handleDataChange();
     },
@@ -806,8 +818,8 @@ export const DateTimePickerModal: React.FC<DateTimePickerModalProps> = ({
                   : handleSelectChange(e.target.value, setMinutes)
               }
             >
-              {Array.from({ length: 12 }, (_, i) =>
-                (i * 5).toString().padStart(2, '0')
+              {Array.from({ length: 60 / MINUTE_STEP }, (_, i) =>
+                (i * MINUTE_STEP).toString().padStart(2, '0')
               ).map(val => (
                 <option key={val} value={val}>
                   {val}

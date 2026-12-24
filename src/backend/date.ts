@@ -17,6 +17,22 @@ export function hasTime(value: unknown): boolean {
   return typeof value === 'string' && value.includes('T');
 }
 
+/** The step between the minutes that the date picker offers on phones. */
+export const MINUTE_STEP = 5;
+
+/**
+ * The time of day nearest to that of a date in steps of `MINUTE_STEP`, without
+ * going on to the next day
+ */
+export function nearestTimeStep(date: Date): { hour: number; minute: number } {
+  const minutes = date.getHours() * 60 + date.getMinutes();
+  const nearest = Math.min(
+    Math.round(minutes / MINUTE_STEP) * MINUTE_STEP,
+    24 * 60 - MINUTE_STEP
+  );
+  return { hour: Math.floor(nearest / 60), minute: nearest % 60 };
+}
+
 /**
  * Formats a date for inclusion in a task, handling all-day events correctly
  *
