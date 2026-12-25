@@ -535,7 +535,7 @@
   gap: 12px;
 }
 
-/* Set by the footer when everything fits in one row only if compacted */
+/* Set by the footer when everything does not fit in one row otherwise */
 .tasks-calendar-container .calendar-footer-content.is-compact {
   gap: 6px;
 }
@@ -546,7 +546,13 @@
   display: none;
 }
 
-/* Set by the footer when everything does not fit in one row even compacted */
+.tasks-calendar-container
+  .calendar-footer-content.is-compact
+  .calendar-selector-container {
+  max-width: 140px;
+}
+
+/* Set by the footer when even the compact row has no room for the toggles */
 .tasks-calendar-container .calendar-footer-content.is-stacked {
   flex-wrap: wrap;
   row-gap: 4px;
@@ -572,7 +578,11 @@
   padding: 0 10px 0 12px;
   height: var(--tasks-calendar-control-height);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-  transition: all 0.25s ease;
+  /* Not the width, which the footer measures right after changing it */
+  transition:
+    border-color 0.25s ease,
+    background-color 0.25s ease,
+    box-shadow 0.25s ease;
 }
 
 .tasks-calendar-container .calendar-selector-container:hover,

@@ -8,6 +8,8 @@ import type { CalendarLocalState } from '../CalendarLocalState';
 import { CalendarSettingsModal } from './CalendarSettingsModal';
 import { ConfirmModal } from './ConfirmModal';
 
+const MIN_TOGGLES_IN_ROW = 3;
+
 export interface CalendarFooterCallbacks {
   app: App;
   getCalendarSettings: (calendarId: string) => CalendarSettings;
@@ -45,6 +47,7 @@ export class CalendarFooter {
     }
 
     const { containerEl } = this;
+    const scrollLeft = this.findToggles()?.scrollLeft ?? 0;
     containerEl.empty();
 
     const footerEl = containerEl.createDiv({ cls: 'calendar-footer' });
@@ -54,6 +57,7 @@ export class CalendarFooter {
     this.buildSourceToggles(contentEl);
     this.buildActions(contentEl);
     this.updateLayout();
+    this.findToggles()?.scrollTo({ left: scrollLeft });
   }
 
   destroy(): void {
@@ -61,38 +65,47 @@ export class CalendarFooter {
     this.containerEl.empty();
   }
 
+  private findToggles(): HTMLElement | null {
+    return this.containerEl.querySelector<HTMLElement>(
+      '.calendar-source-toggles'
+    );
+  }
+
   /**
    * Keeps the selector, the source toggles and the actions in one row,
-   * compacted if needed, as on a phone. Gives the toggles a row of their own
-   * when even the compact row does not fit, as in a sidebar.
+   * compacted if needed, as on a phone, where toggles that do not fit are
+   * scrolled to. Gives the toggles a row of their own when the compact row has
+   * no room for a few of them, as in a sidebar.
    */
   private updateLayout(): void {
     const contentEl = this.containerEl.querySelector<HTMLElement>(
       '.calendar-footer-content'
     );
-    const togglesEl = contentEl?.querySelector<HTMLElement>(
-      '.calendar-source-toggles'
-    );
+    const togglesEl = this.findToggles();
     if (!contentEl || !togglesEl || contentEl.clientWidth === 0) return;
 
     contentEl.removeClass('is-compact', 'is-stacked');
     if (this.fitsInOneRow(contentEl, togglesEl)) return;
     contentEl.addClass('is-compact');
-    if (this.fitsInOneRow(contentEl, togglesEl)) return;
+    if (this.fitsInOneRow(contentEl, togglesEl, MIN_TOGGLES_IN_ROW)) return;
     contentEl.removeClass('is-compact');
     contentEl.addClass('is-stacked');
   }
 
   private fitsInOneRow(
     contentEl: HTMLElement,
-    togglesEl: HTMLElement
+    togglesEl: HTMLElement,
+    toggleCount = togglesEl.childElementCount
   ): boolean {
     const gap = (el: HTMLElement) =>
       parseFloat(getComputedStyle(el).columnGap) || 0;
     const widthOf = (els: HTMLElement[], gapWidth: number) =>
       els.reduce((sum, el) => sum + el.offsetWidth, 0) +
       gapWidth * Math.max(els.length - 1, 0);
-    const toggles = Array.from(togglesEl.children) as HTMLElement[];
+    const toggles = Array.from(togglesEl.children).slice(
+      0,
+      toggleCount
+    ) as HTMLElement[];
     const others = Array.from(contentEl.children).filter(
       el => el !== togglesEl
     ) as HTMLElement[];

@@ -88,6 +88,9 @@ and this project adheres to
 
 ### Changed
 
+- On a phone, the source toggles in the footer stay in one row with the calendar
+  selector and the buttons, and scroll sideways when they do not all fit,
+  instead of moving to a row of their own.
 - The date picker always shows six weeks with rows of the same height, so that
   it keeps its size from month to month. The weeks of the desktop picker are
   shorter, without the empty space below the day numbers.
