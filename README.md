@@ -68,9 +68,9 @@ That's it. You are free to write your tasks wherever you want.
   - Check a task in a note to complete it as the calendar does, and right-click
     its checkbox for the other actions of the calendar
 
-- **External calendar sources**: Overlay events from local ICS files onto the
-  calendar. Configure file path, color, and opacity per source. Events
-  auto-refresh when the ICS file changes in the vault.
+- **External calendar sources**: Overlay events from local ICS files, or folders
+  of them, onto the calendar. Configure path, color, and opacity per source.
+  Events auto-refresh when the ICS files change in the vault.
 
 - **Customization options**: Configure calendar settings such as view type,
   first day of the week, and date properties. Manage multiple calendars with
@@ -258,6 +258,11 @@ You can install Tasks Calendar either via
   in the same color. Click an event to see its date and time, location, and
   description. The calendar automatically refreshes when a configured ICS file
   changes.
+
+  Instead of a file, you can add a folder, such as one that gets a new ICS file
+  every month. The events of all the ICS files in it and its subfolders are
+  shown as one source, and the calendar follows files added to or removed from
+  the folder. An event that is in two of the files is shown twice.
 
   The footer then shows a colored toggle for the calendar's tasks and for each
   source next to the calendar selector. Click one to hide or show its events;

@@ -1,10 +1,14 @@
-import { App, TFile, normalizePath } from 'obsidian';
+import { App, TFile, TFolder, normalizePath } from 'obsidian';
 import { formatDateForTask, getCurrentDateFormatted } from './date';
 import { addLinesToFile, type InsertPosition } from './file-operations';
 import { TaskValidationError } from './error-handling';
 
 export function isFolderPath(path: string): boolean {
   return path.endsWith('/') || path.endsWith('\\');
+}
+
+export function toFolderPath(folder: TFolder): string {
+  return folder.isRoot() ? '/' : `${folder.path}/`;
 }
 
 export interface NewTask {

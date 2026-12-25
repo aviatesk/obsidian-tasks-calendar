@@ -18,7 +18,6 @@ import {
   HOVER_LINK_SOURCE,
   FIRST_DAY,
   externalSourceName,
-  isUrlSource,
 } from './TasksCalendarSettings';
 import {
   CalendarLocalState,
@@ -47,11 +46,12 @@ import { type NewTask, createTask } from './backend/create';
 import { archiveTask } from './backend/archive';
 import { deleteTask } from './backend/delete';
 import handleError, { StaleTaskError } from './backend/error-handling';
-import { ExternalSourceReader } from './backend/external-sources';
+import { ExternalSourceReader, readsPath } from './backend/external-sources';
 import { createLogger } from './logging';
 
 const REINDEX_WAIT_MS = 5000;
 const FEED_CHECK_INTERVAL_MS = 60 * 1000;
+const ICS_CHANGE_DEBOUNCE_MS = 300;
 const PAST_EXTERNAL_EVENT_OPACITY = 0.5;
 
 const VIEW_OPTIONS = [
@@ -395,17 +395,28 @@ export class TasksCalendarItemView extends ItemView {
     this.registerEvent(this.app.workspace.on('resize', deferUpdateSize));
     this.registerEvent(this.app.workspace.on('layout-change', deferUpdateSize));
 
+    const { vault } = this.app;
+    const refetchIcs = debounce(
+      () => {
+        this.calendar?.refetchEvents();
+      },
+      ICS_CHANGE_DEBOUNCE_MS,
+      true
+    );
+    const refetchFor = (...paths: string[]) => {
+      if (
+        this.settings.externalSources.some(s =>
+          paths.some(p => readsPath(s, p))
+        )
+      ) {
+        refetchIcs();
+      }
+    };
+    this.registerEvent(vault.on('create', file => refetchFor(file.path)));
+    this.registerEvent(vault.on('modify', file => refetchFor(file.path)));
+    this.registerEvent(vault.on('delete', file => refetchFor(file.path)));
     this.registerEvent(
-      this.app.vault.on('modify', file => {
-        if (
-          this.settings.externalSources.some(
-            s => !isUrlSource(s) && s.path === file.path
-          ) &&
-          this.calendar
-        ) {
-          this.calendar.refetchEvents();
-        }
-      })
+      vault.on('rename', (file, oldPath) => refetchFor(file.path, oldPath))
     );
     this.registerInterval(
       window.setInterval(() => {

@@ -25,6 +25,10 @@ export interface ExternalSourceStyle {
   opacity: number;
 }
 
+/**
+ * An ICS file, or a folder whose ICS files are shown as one calendar. The path
+ * of a folder ends with a slash, and that of the vault's root is `/`.
+ */
 export interface FileExternalSource extends ExternalSourceStyle {
   path: string;
 }
@@ -46,8 +50,8 @@ export function isUrlSource(
 }
 
 /**
- * The file path or the secret ID. Secret IDs cannot contain dots, so they
- * never collide with the path of an `.ics` file.
+ * The path or the secret ID. Secret IDs cannot contain dots or slashes, so they
+ * never collide with the path of an `.ics` file or of a folder.
  */
 export function externalSourceName(source: ExternalSource): string {
   return isUrlSource(source) ? source.secret : source.path;
@@ -55,7 +59,8 @@ export function externalSourceName(source: ExternalSource): string {
 
 export function externalSourceLabel(source: ExternalSource): string {
   if (isUrlSource(source)) return source.secret;
-  const fileName = source.path.split('/').pop() ?? source.path;
+  const fileName =
+    source.path.replace(/\/$/, '').split('/').pop() || source.path;
   return fileName.replace(/\.ics$/i, '');
 }
 

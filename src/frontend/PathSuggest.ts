@@ -1,4 +1,5 @@
 import { AbstractInputSuggest, App, TFolder } from 'obsidian';
+import { toFolderPath } from '../backend/create';
 
 export class PathSuggest extends AbstractInputSuggest<string> {
   private onSelectCallback: (value: string) => void;
@@ -19,7 +20,7 @@ export class PathSuggest extends AbstractInputSuggest<string> {
     const lower = query.toLowerCase();
     return this.app.vault
       .getAllLoadedFiles()
-      .map(f => (f instanceof TFolder ? f.path + '/' : f.path))
+      .map(f => (f instanceof TFolder ? toFolderPath(f) : f.path))
       .filter(p => p.toLowerCase().includes(lower))
       .filter(p => !this.filter || this.filter(p))
       .slice(0, 50);

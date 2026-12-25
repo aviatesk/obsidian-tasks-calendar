@@ -1,4 +1,4 @@
-import { App, TFile, requestUrl } from 'obsidian';
+import { App, TFile, Vault, normalizePath, requestUrl } from 'obsidian';
 import { EventInput } from '@fullcalendar/core';
 import {
   ExternalSource,
@@ -6,6 +6,7 @@ import {
   UrlExternalSource,
   isUrlSource,
 } from '../TasksCalendarSettings';
+import { isFolderPath } from './create';
 import { parseIcsEvents } from './ics';
 import { createLogger } from '../logging';
 
@@ -18,6 +19,18 @@ interface FeedEntry {
   content: string | null;
   checkedAt: number;
   ok: boolean;
+}
+
+export function isIcsPath(path: string): boolean {
+  return /\.ics$/i.test(path);
+}
+
+/** Whether a source shows the events of the file at `path`. */
+export function readsPath(source: ExternalSource, path: string): boolean {
+  if (isUrlSource(source)) return false;
+  if (!isFolderPath(source.path)) return path === source.path;
+  const isInside = source.path === '/' || path.startsWith(source.path);
+  return isInside && isIcsPath(path);
 }
 
 /**
@@ -38,10 +51,12 @@ export class ExternalSourceReader {
   async readEvents(sources: ExternalSource[]): Promise<EventInput[]> {
     const events: EventInput[] = [];
     for (const source of sources) {
-      const content = isUrlSource(source)
-        ? this.readUrl(source)
-        : await this.readFile(source);
-      if (content !== null) events.push(...parseIcsEvents(content, source));
+      const contents = isUrlSource(source)
+        ? [this.readUrl(source)]
+        : await Promise.all(this.findFiles(source).map(f => this.readFile(f)));
+      for (const content of contents) {
+        if (content !== null) events.push(...parseIcsEvents(content, source));
+      }
     }
     return events;
   }
@@ -85,16 +100,31 @@ export class ExternalSourceReader {
     }
   }
 
-  private async readFile(source: FileExternalSource): Promise<string | null> {
-    const file = this.app.vault.getAbstractFileByPath(source.path);
-    if (!(file instanceof TFile)) {
+  private findFiles(source: FileExternalSource): TFile[] {
+    const { vault } = this.app;
+    if (!isFolderPath(source.path)) {
+      const file = vault.getFileByPath(source.path);
+      if (file) return [file];
       logger.warn(`External source file not found: ${source.path}`);
-      return null;
+      return [];
     }
+    const folder = vault.getFolderByPath(normalizePath(source.path));
+    if (!folder) {
+      logger.warn(`External source folder not found: ${source.path}`);
+      return [];
+    }
+    const files: TFile[] = [];
+    Vault.recurseChildren(folder, f => {
+      if (f instanceof TFile && isIcsPath(f.path)) files.push(f);
+    });
+    return files;
+  }
+
+  private async readFile(file: TFile): Promise<string | null> {
     try {
       return await this.app.vault.read(file);
     } catch (error) {
-      logger.warn(`Failed to read external source ${source.path}: ${error}`);
+      logger.warn(`Failed to read external source ${file.path}: ${error}`);
       return null;
     }
   }

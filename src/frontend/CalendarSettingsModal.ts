@@ -3,6 +3,7 @@ import {
   Modal,
   SecretComponent,
   Setting,
+  normalizePath,
   setIcon,
   setTooltip,
 } from 'obsidian';
@@ -14,7 +15,8 @@ import {
   externalSourceName,
   isUrlSource,
 } from '../TasksCalendarSettings';
-import { isFolderPath } from '../backend/create';
+import { isFolderPath, toFolderPath } from '../backend/create';
+import { isIcsPath } from '../backend/external-sources';
 import { normalizeTag } from '../backend/tag';
 import { ConfirmModal } from './ConfirmModal';
 import { PathSuggest } from './PathSuggest';
@@ -267,7 +269,7 @@ export class CalendarSettingsModal extends Modal {
       .setName('External calendar sources')
       .setDesc(
         // eslint-disable-next-line obsidianmd/ui/sentence-case -- ICS is a standard acronym
-        'ICS files from the vault or ICS URLs to overlay on the calendar.'
+        'ICS files or folders of them from the vault, or ICS URLs, to overlay on the calendar.'
       )
       .setHeading();
 
@@ -290,6 +292,9 @@ export class CalendarSettingsModal extends Modal {
     sourceSetting.nameEl.appendText(name);
     if (isUrlSource(source)) {
       sourceSetting.setDesc('URL from the secret of this name');
+    } else if (isFolderPath(source.path)) {
+      // eslint-disable-next-line obsidianmd/ui/sentence-case -- ICS is a standard acronym
+      sourceSetting.setDesc('ICS files in this folder');
     }
 
     prependColorInput(sourceSetting, source.color, color => {
@@ -336,21 +341,35 @@ export class CalendarSettingsModal extends Modal {
     let newColor = DEFAULT_SOURCE_COLOR;
 
     const addSource = () => {
+      const typed = newPath.trim();
+      if (!typed) return;
+      const path = normalizePath(typed);
+      const isFolder =
+        isFolderPath(typed) || this.app.vault.getFolderByPath(path) !== null;
       this.addExternalSource({
-        path: newPath.trim(),
+        path: isFolder && path !== '/' ? `${path}/` : path,
         color: newColor,
         opacity: DEFAULT_SOURCE_OPACITY,
       });
     };
 
+    const icsFolders = new Set(
+      this.app.vault
+        .getFiles()
+        .filter(f => isIcsPath(f.path))
+        .map(f => (f.parent ? toFolderPath(f.parent) : '/'))
+    );
+
     const setting = new Setting(el)
       // eslint-disable-next-line obsidianmd/ui/sentence-case -- ICS is a standard acronym
-      .setName('ICS file');
+      .setName('ICS file or folder');
     setting
       .addSearch(search => {
-        search.setPlaceholder('Add .ics file path...').onChange(value => {
-          newPath = value;
-        });
+        search
+          .setPlaceholder('Add path of .ics file or folder...')
+          .onChange(value => {
+            newPath = value;
+          });
         search.inputEl.addEventListener('keydown', (e: KeyboardEvent) => {
           if (e.key === 'Enter') {
             e.preventDefault();
@@ -364,7 +383,7 @@ export class CalendarSettingsModal extends Modal {
             newPath = value;
             addSource();
           },
-          p => p.endsWith('.ics')
+          p => isIcsPath(p) || icsFolders.has(p)
         );
       })
       .addButton(btn => btn.setButtonText('Add').onClick(addSource));

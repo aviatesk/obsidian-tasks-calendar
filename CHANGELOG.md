@@ -82,6 +82,9 @@ and this project adheres to
   the arrow of the file in the calendar settings to switch.
 - Creating a task selects the destination of the last task created on the
   device, instead of the first destination.
+- External calendar sources can be folders. The events of all the ICS files in
+  the folder are shown as one source, and the calendar follows files added to or
+  removed from it.
 
 ### Changed
 
