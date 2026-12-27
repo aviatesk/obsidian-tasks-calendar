@@ -229,8 +229,9 @@ You can install Tasks Calendar either via
   that is still open is completed first, and the next instance of a recurring
   task stays where the task was. Run **Archive current task** from the command
   palette with the cursor on the line of the task, or select the archive action
-  in the menu of its checkbox or in its details in the calendar. **Archive
-  heading** in the plugin settings changes the heading.
+  in the menu of its checkbox or in its details in the calendar, which ask for
+  confirmation first. **Archive heading** in the plugin settings changes the
+  heading.
 
 - **Recurring tasks** Add a `[recurrence:: <pattern>]` property to any task.
   When the task is marked as completed, a new incomplete task is automatically

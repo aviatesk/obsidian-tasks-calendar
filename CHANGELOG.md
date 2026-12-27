@@ -57,8 +57,9 @@ and this project adheres to
   task's checkbox and the task's details in the calendar move a task with its
   body to the end of the section under the `# Archived` heading of its note,
   which is added if it is missing. A task that is still open is completed first,
-  and the next instance of a recurring task stays where the task was. The new
-  setting **Archive heading** changes the heading.
+  and the next instance of a recurring task stays where the task was. The task's
+  details in the calendar ask for confirmation first. The new setting **Archive
+  heading** changes the heading.
 - The status of a note that is a task can be changed as the calendar changes it,
   with its `completion` or `cancelled` date and the next instance of a recurring
   note: from **Set status** in the menu of the note (the file explorer, its tab,

@@ -12,9 +12,9 @@ import {
   Edit,
   Plus,
   Trash2,
-  AlertCircle,
   Repeat,
 } from 'lucide-react';
+import { ActionConfirmation } from './ActionConfirmation';
 import { DateTimePickerNativeModal } from './DateTimePickerModal';
 import { StatusPickerNativeModal } from './StatusPickerDropdown';
 import { TaskBody } from './TaskBody';
@@ -22,12 +22,11 @@ import { TaskText } from './TaskText';
 import { archiveActionLabel } from '../backend/archive';
 import type { NewTask } from '../backend/create';
 import { displayText } from '../backend/display-text';
-import { formatStatus } from '../backend/status';
+import { formatStatus, isClosedStatus } from '../backend/status';
 import { getStatusIcon } from './statusIcon';
 import { type App, Modal, Platform } from 'obsidian';
 import { DEFAULT_CALENDAR_SETTINGS } from '../TasksCalendarSettings';
 import type { ConfigManager } from '../ConfigManager';
-import { createLogger } from '../logging';
 
 export interface TaskClickTooltipProps {
   app: App;
@@ -106,7 +105,6 @@ export const TaskClickTooltip: React.FC<TaskClickTooltipProps> = ({
   const cancelButtonRef = useRef<HTMLButtonElement>(null);
   const saveButtonRef = useRef<HTMLButtonElement>(null);
   const isMobile = Platform.isMobile;
-  const logger = createLogger('TaskClickTooltip');
 
   const [startDate, setStartDate] = useState<string | undefined>(
     isCreateMode && selectedDate ? selectedDate.toISOString() : initialStartDate
@@ -131,9 +129,9 @@ export const TaskClickTooltip: React.FC<TaskClickTooltipProps> = ({
   const [currentFilePath, setCurrentFilePath] = useState<string>(filePath);
   const fileName = currentFilePath.split('/').pop() || currentFilePath;
 
-  const [isArchiving, setIsArchiving] = useState<boolean>(false);
-  const [isDeleting, setIsDeleting] = useState<boolean>(false);
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState<boolean>(false);
+  const [confirmedAction, setConfirmedAction] = useState<
+    'archive' | 'delete' | null
+  >(null);
 
   const [isEditingRecurrence, setIsEditingRecurrence] =
     useState<boolean>(false);
@@ -508,80 +506,60 @@ export const TaskClickTooltip: React.FC<TaskClickTooltipProps> = ({
     );
   };
 
-  const handleArchiveClick = async () => {
-    if (!onArchiveTask || line === undefined) return;
+  const closeConfirmation = () => setConfirmedAction(null);
 
-    setIsArchiving(true);
-    if (await onArchiveTask(currentFilePath, line)) {
+  const handleArchiveConfirm = async () => {
+    if (
+      onArchiveTask &&
+      line !== undefined &&
+      (await onArchiveTask(currentFilePath, line))
+    ) {
       onClose();
     } else {
-      setIsArchiving(false);
+      closeConfirmation();
     }
-  };
-
-  const handleDeleteClick = () => {
-    setShowDeleteConfirm(true);
-  };
-
-  const handleDeleteCancel = () => {
-    setShowDeleteConfirm(false);
   };
 
   const handleDeleteConfirm = async () => {
-    if (!onDeleteTask || !currentFilePath) return;
-
-    setIsDeleting(true);
-    try {
-      const success = await onDeleteTask(currentFilePath, line);
-      if (success) {
-        onClose();
-      } else {
-        setShowDeleteConfirm(false);
-        setIsDeleting(false);
-      }
-    } catch (error) {
-      logger.warn(`Failed to delete task: ${error}`);
-      setShowDeleteConfirm(false);
-      setIsDeleting(false);
+    if (onDeleteTask && (await onDeleteTask(currentFilePath, line))) {
+      onClose();
+    } else {
+      closeConfirmation();
     }
   };
 
-  const renderDeleteConfirmation = () => {
-    if (!showDeleteConfirm) return null;
-
-    return (
-      <div className="task-click-tooltip-delete-confirm">
-        <div className="task-click-tooltip-delete-message">
-          <AlertCircle size={18} className="task-click-tooltip-delete-icon" />
-          <span>
-            {hasBody
-              ? 'Are you sure you want to delete this task and its details?'
-              : 'Are you sure you want to delete this task?'}
-          </span>
-        </div>
-        <div className="task-click-tooltip-delete-actions">
-          <button
-            className="task-click-tooltip-cancel-button"
-            onClick={handleDeleteCancel}
-            disabled={isDeleting}
-          >
-            Cancel
-          </button>
-          <button
-            className="task-click-tooltip-delete-confirm-button"
-            onClick={() => void handleDeleteConfirm()}
-            disabled={isDeleting}
-          >
-            {isDeleting ? 'Deleting...' : 'Delete'}
-          </button>
-        </div>
-      </div>
-    );
-  };
-
   const renderTaskContent = () => {
-    if (showDeleteConfirm) {
-      return renderDeleteConfirmation();
+    if (confirmedAction === 'archive') {
+      return (
+        <ActionConfirmation
+          message={
+            isClosedStatus(currentStatus)
+              ? 'Are you sure you want to archive this task?'
+              : 'Are you sure you want to complete and archive this task?'
+          }
+          actionLabel="Archive"
+          runningLabel="Archiving..."
+          onConfirm={handleArchiveConfirm}
+          onCancel={closeConfirmation}
+        />
+      );
+    }
+
+    if (confirmedAction === 'delete') {
+      return (
+        <ActionConfirmation
+          message={
+            hasBody
+              ? 'Are you sure you want to delete this task and its details?'
+              : 'Are you sure you want to delete this task?'
+          }
+          actionLabel="Delete"
+          runningLabel="Deleting..."
+          isDestructive
+          onConfirm={handleDeleteConfirm}
+          onCancel={closeConfirmation}
+        />
+      );
     }
 
     if (isEditing) {
@@ -685,7 +663,7 @@ export const TaskClickTooltip: React.FC<TaskClickTooltipProps> = ({
               : fileName}
           </span>
         </div>
-        {!isCreateMode && !showDeleteConfirm && (
+        {!isCreateMode && !confirmedAction && (
           <div className="task-click-tooltip-title-actions">
             <button
               className="task-click-tooltip-title-action"
@@ -699,9 +677,9 @@ export const TaskClickTooltip: React.FC<TaskClickTooltipProps> = ({
             {onArchiveTask && (
               <button
                 className="task-click-tooltip-title-action"
-                onClick={() => void handleArchiveClick()}
+                onClick={() => setConfirmedAction('archive')}
                 title={archiveActionLabel(currentStatus)}
-                disabled={isEditing || isArchiving}
+                disabled={isEditing}
               >
                 <Archive size={14} />
               </button>
@@ -709,7 +687,7 @@ export const TaskClickTooltip: React.FC<TaskClickTooltipProps> = ({
             {onDeleteTask && (
               <button
                 className="task-click-tooltip-title-action task-click-tooltip-title-action-delete"
-                onClick={handleDeleteClick}
+                onClick={() => setConfirmedAction('delete')}
                 title="Delete task"
                 disabled={isEditing}
               >

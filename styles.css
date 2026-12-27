@@ -1788,34 +1788,36 @@
   visibility: hidden;
 }
 
-/* Delete confirmation styles */
-.task-click-tooltip-delete-confirm {
+/* Confirmation of archiving or deleting a task */
+.task-click-tooltip-confirm {
   padding: 8px 0;
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-.task-click-tooltip-delete-message {
+.task-click-tooltip-confirm-message {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: var(--text-error);
   font-weight: 500;
 }
 
-.task-click-tooltip-delete-icon {
+.task-click-tooltip-confirm-message.mod-warning {
   color: var(--text-error);
+}
+
+.task-click-tooltip-confirm-icon {
   flex-shrink: 0;
 }
 
-.task-click-tooltip-delete-actions {
+.task-click-tooltip-confirm-actions {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
 }
 
-.task-click-tooltip-delete-confirm-button {
+.task-click-tooltip-delete-button {
   background-color: var(--text-error);
   color: white;
   border: none;
@@ -1831,35 +1833,35 @@
   align-items: center;
 }
 
-.task-click-tooltip-delete-confirm-button:hover {
+.task-click-tooltip-delete-button:hover {
   background-color: var(--text-error-hover, #f44336);
   transform: translateY(-1px);
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
 }
 
-.task-click-tooltip-delete-confirm-button:active {
+.task-click-tooltip-delete-button:active {
   transform: translateY(0);
   box-shadow: none;
 }
 
-.task-click-tooltip-delete-confirm-button:disabled {
+.task-click-tooltip-delete-button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
   transform: none;
   box-shadow: none;
 }
 
-/* Mobile-specific styles for delete confirmation */
-.is-mobile .task-click-tooltip-delete-message {
+/* Mobile-specific styles for the confirmation */
+.is-mobile .task-click-tooltip-confirm-message {
   font-size: 1.05em;
   padding: 0 8px;
 }
 
-.is-mobile .task-click-tooltip-delete-actions {
+.is-mobile .task-click-tooltip-confirm-actions {
   padding: 4px 8px;
 }
 
-.is-mobile .task-click-tooltip-delete-actions button {
+.is-mobile .task-click-tooltip-confirm-actions button {
   padding: 8px 12px;
   font-size: 0.95em;
   flex: 1;
